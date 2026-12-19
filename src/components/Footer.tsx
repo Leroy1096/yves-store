@@ -88,13 +88,13 @@ export default function Footer() {
         <div>
           <p className="eyebrow mb-4">Aide</p>
           <ul className="space-y-2.5 text-sm text-ivory/70">
-            <li><Link to="/conditions#livraison" className="hover:text-gold-light">Livraison & délais</Link></li><li><Link to="/conditions#retours" className="hover:text-gold-light">Article défectueux</Link></li><li><Link to="/conditions#paiement" className="hover:text-gold-light">Paiement</Link></li><li><Link to="/favoris" className="hover:text-gold-light">Mes favoris</Link></li>{!Capacitor.isNativePlatform() && <li><a href={APK_URL} className="inline-flex items-center gap-1.5 text-gold-light hover:text-gold" data-testid="apk-download"><Smartphone size={14} />Télécharger l’appli Android</a></li>}
+            <li><Link to="/conditions#livraison" className="hover:text-gold-light">Livraison & délais</Link></li><li><Link to="/conditions#retours" className="hover:text-gold-light">Retours (2 jours)</Link></li><li><Link to="/conditions#paiement" className="hover:text-gold-light">Paiement</Link></li><li><Link to="/favoris" className="hover:text-gold-light">Mes favoris</Link></li>{!Capacitor.isNativePlatform() && <li><a href={APK_URL} className="inline-flex items-center gap-1.5 text-gold-light hover:text-gold" data-testid="apk-download"><Smartphone size={14} />Télécharger l’appli Android</a></li>}
           </ul>
         </div>
         <div>
           <p className="eyebrow mb-4">Nous trouver</p>
           <ul className="space-y-3 text-sm text-ivory/70">
-            <li className="flex gap-3"><MapPin size={16} className="mt-0.5 shrink-0 text-gold" />Boulevard principal, Agboville<br />& Riviera 2, Cocody — Abidjan</li>
+            <li className="flex gap-3"><MapPin size={16} className="mt-0.5 shrink-0 text-gold" />Oupoyo, axe Soubré – Méagui<br />Livraison partout en Côte d’Ivoire</li>
             <li className="flex gap-3"><Phone size={16} className="mt-0.5 shrink-0 text-gold" /><a href={`tel:${PHONE_TEL}`} className="hover:text-gold-light">{PHONE_DISPLAY}</a> · <a href={WA_CLIENT_LINK} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#25D366] hover:underline">WhatsApp</a></li>
             <li className="flex gap-3"><Mail size={16} className="mt-0.5 shrink-0 text-gold" /><a href="mailto:yvesstore1@gmail.com" className="hover:text-gold-light">yvesstore1@gmail.com</a></li>
             <li className="flex gap-3"><Clock size={16} className="mt-0.5 shrink-0 text-gold" />Lun – Sam : 8 h – 20 h</li>

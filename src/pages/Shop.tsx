@@ -177,7 +177,6 @@ export default function Shop() {
           ))}
           <span className="mx-1 h-5 w-px shrink-0 bg-ink/10" />
           <button onClick={() => update('flash', flash ? null : '1')} className={cn('shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition', flash ? 'bg-red-600 text-white' : 'bg-red-50 text-red-600 hover:bg-red-100')}>⚡ Flash</button>
-          <button onClick={() => update('express', express ? null : '1')} className={cn('shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition', express ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100')}>🚚 24 h</button>
           <button onClick={() => update('promo', promo ? null : '1')} className={cn('shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition', promo ? 'bg-ink text-gold-light' : 'bg-ivory-200 text-ink-700 hover:bg-ivory-300')}>Promos</button>
           <button onClick={() => setDrawer(true)} className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-ink/15 px-3.5 py-1.5 text-xs font-semibold lg:hidden"><SlidersHorizontal size={13} /> Filtres {activeCount > 0 && <span className="grid h-4 w-4 place-items-center rounded-full bg-gold text-[9px] font-bold">{activeCount}</span>}</button>
         </div>

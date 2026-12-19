@@ -83,7 +83,7 @@ export default function CancelOrder({ orderId, status, createdAt, cancelledAt, c
           <div>
             <p className="font-semibold">Commande annulée{cancelledAt ? ` le ${fmt(cancelledAt)}` : ''}</p>
             {cancelReason && <p className="mt-0.5 text-red-700/80">Raison : {cancelReason}</p>}
-            <p className="mt-1 text-xs text-red-700/70">Si vous aviez payé par Mobile Money ou carte, le remboursement est effectué sous 48 h.</p>
+            <p className="mt-1 text-xs text-red-700/70">Si vous aviez déjà payé par Mobile Money, le remboursement est effectué sous 48 h.</p>
             {waSent && <p className="mt-2 inline-flex items-start gap-1.5 text-xs font-medium text-emerald-700"><CheckCircle2 size={14} className="mt-px shrink-0" />La confirmation d’annulation va vous être envoyée sur votre WhatsApp {maskPhone(waSent)}.</p>}
           </div>
         </div>
@@ -113,7 +113,7 @@ export default function CancelOrder({ orderId, status, createdAt, cancelledAt, c
             <p className="font-semibold text-ink-700">{state === 'shipped' ? 'Commande déjà expédiée — annulation impossible' : 'Annulation impossible : le délai de 24 h est dépassé'}</p>
             <p className="mt-0.5 text-xs text-ink-500">
               {state === 'expired' && <>Le délai a pris fin le {deadlineLabel(createdAt)}. </>}
-              Article défectueux ou erreur de notre part ? Signalez-le dès la réception : échange ou remboursement. {help('Recevoir de l’aide sur mon WhatsApp')}
+              Après réception, vous pouvez retourner un article sous 2 jours, quel que soit le motif (non porté, dans son emballage). {help('Recevoir de l’aide sur mon WhatsApp')}
             </p>
           </div>
         </div>
@@ -150,7 +150,7 @@ export default function CancelOrder({ orderId, status, createdAt, cancelledAt, c
                   <p className="mt-2 rounded-lg bg-blue-50 p-3 text-xs text-blue-800">Astuce : pas besoin d’annuler ! Nous vous contactons sur votre WhatsApp et modifions l’adresse. <span className="mt-1.5 block">{help('Être contacté sur mon WhatsApp')}</span></p>
                 )}
 
-                <p className="mt-4 text-xs text-ink-400">Paiement Mobile Money ou carte : remboursement intégral sous 48 h. Paiement à la livraison : rien à payer.</p>
+                <p className="mt-4 text-xs text-ink-400">Déjà payé par Mobile Money : remboursement intégral sous 48 h. Paiement à la livraison : rien à payer.</p>
                 {err && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700" role="alert">{err}</p>}
 
                 <div className="mt-5 grid gap-2 sm:grid-cols-2">

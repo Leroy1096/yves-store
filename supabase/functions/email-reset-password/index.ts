@@ -45,7 +45,7 @@ const frame = (title: string, body: string) => `<!doctype html><html lang="fr"><
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:20px;overflow:hidden">
 <tr><td style="background:#0A1A3F;padding:22px 28px;color:#F6F7FA;font-family:Georgia,serif;font-size:24px;letter-spacing:4px">KOSMOS</td></tr>
 <tr><td style="padding:28px"><h1 style="margin:0 0 14px;font-family:Georgia,serif;font-weight:normal;font-size:24px">${title}</h1>${body}</td></tr>
-<tr><td style="padding:18px 28px;background:#F6F7FA;color:#77716a;font-size:12px">Kosmos · Abidjan & Agboville · Côte d'Ivoire</td></tr>
+<tr><td style="padding:18px 28px;background:#F6F7FA;color:#77716a;font-size:12px">Kosmos · Oupoyo, axe Soubré – Méagui · Côte d'Ivoire</td></tr>
 </table></td></tr></table></body></html>`
 
 async function notifyGerant(name: string | null, channel: 'email' | 'whatsapp') {

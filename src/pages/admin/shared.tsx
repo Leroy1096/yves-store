@@ -13,7 +13,7 @@ export interface AdminOrder {
   user_id: string | null
   status: string
   customer: { firstName?: string; lastName?: string; phone?: string; email?: string }
-  address: { city?: string; commune?: string; details?: string }
+  address: { city?: string; commune?: string; details?: string; note?: string; mm_phone?: string }
   shipping: string
   payment: string
   lines: AdminOrderLine[]

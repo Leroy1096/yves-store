@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { Img, Page, Reveal, Stars } from '../components/ui'
 import { getCategory, getProduct, products, type Product } from '../data/products'
-import { cn, discount, fcfa, FREE_SHIPPING } from '../lib/format'
+import { cn, discount, fcfa, ONLINE_PAY_NOTE, RETURN_SHORT, SHIPPING_NOTE } from '../lib/format'
 import { useCart, useRecent, useUI, useWishlist } from '../store'
 import { useAuth } from '../store/auth'
 import { deleteMyReview, fetchReviews, reviewDate, reviewStat, submitReview, type PublicReview } from '../lib/reviews'
@@ -273,7 +273,6 @@ export default function ProductPage() {
   const cat = getCategory(p.category)
   const off = discount(p.price, p.compareAt)
   const related = products.filter((x) => x.category === p.category && x.id !== p.id).concat(products.filter((x) => x.category !== p.category && x.featured)).slice(0, 10)
-  const delivery = new Date(Date.now() + 86400000 * (new Date().getHours() < 14 ? 1 : 2)).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 
   const soldOut = p.stock <= 0
   const price = unitPrice(p, pick)
@@ -375,17 +374,17 @@ export default function ProductPage() {
           </div>
 
           <div className="mt-7 grid gap-3 rounded-2xl bg-ivory-200/70 p-5 text-sm sm:grid-cols-2">
-            <p className="flex gap-3"><Truck size={18} className="shrink-0 text-gold" /><span>Livré à Abidjan dès <b className="capitalize">{delivery}</b></span></p>
-            <p className="flex gap-3"><Wallet size={18} className="shrink-0 text-gold" /><span>Paiement à la livraison ou Mobile Money</span></p>
-            <p className="flex gap-3"><PackageCheck size={18} className="shrink-0 text-gold" /><span>Article défectueux ou erreur de notre part : échange ou remboursement</span></p>
-            <p className="flex gap-3"><ShieldCheck size={18} className="shrink-0 text-gold" /><span>Livraison offerte dès {fcfa(FREE_SHIPPING)}</span></p>
+            <p className="flex gap-3"><Truck size={18} className="shrink-0 text-gold" /><span>Livraison <b>partout en Côte d’Ivoire</b></span></p>
+            <p className="flex gap-3"><Wallet size={18} className="shrink-0 text-gold" /><span>Paiement à la livraison <span className="block text-xs text-ink-500">{ONLINE_PAY_NOTE}</span></span></p>
+            <p className="flex gap-3"><PackageCheck size={18} className="shrink-0 text-gold" /><span>{RETURN_SHORT}, quel que soit le motif</span></p>
+            <p className="flex gap-3"><ShieldCheck size={18} className="shrink-0 text-gold" /><span>{SHIPPING_NOTE}</span></p>
           </div>
 
           <div className="mt-8 border-t border-ink/10">
             <Accordion title="Description" defaultOpen><p>{p.description}</p></Accordion>
             <Accordion title="Détails & composition"><ul className="space-y-2">{p.details.map((d) => <li key={d} className="flex gap-2"><span className="text-gold">✦</span>{d}</li>)}</ul></Accordion>
-            <Accordion title="Livraison & garantie">
-              <p><b>Abidjan :</b> 2 000 FCFA, livraison sous 24 h (commande avant 14 h).<br /><b>Intérieur du pays :</b> 3 500 FCFA, 48 – 72 h (Agboville, Bouaké, Yamoussoukro, San-Pédro, Korhogo, Daloa…).<br /><b>Retrait gratuit</b> en boutique à Agboville ou Cocody.<br />Livraison offerte dès {fcfa(FREE_SHIPPING)}.<br /><b>Pas de retour</b> sur les articles achetés, sauf article défectueux ou erreur de notre part (mauvais article, taille ou couleur) : nous l’échangeons ou vous remboursons. Signalez-le sur WhatsApp dès la réception.</p>
+            <Accordion title="Livraison & retours">
+              <p><b>Livraison partout en Côte d’Ivoire</b>, depuis Oupoyo (axe Soubré – Méagui).<br />Les frais et le délai dépendent de votre ville : le gérant vous les confirme par appel ou WhatsApp après la commande, et vous les réglez à la réception.<br /><b>Retour possible sous 2 jours</b> après réception, quel que soit le motif : article non porté et dans son emballage d’origine.</p>
             </Accordion>
             <Accordion title="Pour qui ?"><p>{p.gender} · Idéal pour les {p.ages.map((a) => `${a} ans`).join(', ')}.</p></Accordion>
           </div>

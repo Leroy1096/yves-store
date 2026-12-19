@@ -137,7 +137,7 @@ export function orderMessage(r: WaRequest, statusOverride?: string) {
   const st = statusOverride ?? r.payload.status ?? 'confirmee'
   const ship = r.payload.shipping ? SHIPPING[r.payload.shipping as ShippingId]?.label : ''
   const lb = linesBlock(r)
-  const total = r.payload.total ? `Total : *${fcfa(r.payload.total)}*` : ''
+  const total = r.payload.total ? (r.payload.shipping === 'livraison' ? `Total articles : *${fcfa(r.payload.total)}* (+ frais de livraison à confirmer selon votre ville)` : `Total : *${fcfa(r.payload.total)}*`) : ''
   if (r.kind === 'order_tracking') {
     return [
       hello(r.customer_name), '',

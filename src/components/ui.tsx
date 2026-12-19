@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
 import { Star } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { cn } from '../lib/format'
+import { cn, ONLINE_PAY_NOTE } from '../lib/format'
+import { NETWORKS, useActivePayments } from '../lib/payments'
 
 /** Logo Kosmos : le « K » panier (image fournie par le gérant) + le nom */
 export function Logo({ light = false, compact = false, className = '' }: { light?: boolean; compact?: boolean; className?: string }) {
@@ -84,22 +85,21 @@ export const Social = {
 }
 
 export function PaymentBadges({ dark = false }: { dark?: boolean }) {
+  // Espèces à la livraison toujours ; réseaux Mobile Money seulement s’ils sont activés par le gérant
+  const { methods } = useActivePayments()
   const items = [
-    { n: 'Orange Money', c: '#FF7900' },
-    { n: 'MTN MoMo', c: '#FFCB05' },
-    { n: 'Wave', c: '#1DC3F0' },
-    { n: 'Moov', c: '#0066B3' },
-    { n: 'Visa', c: '#1A1F71' },
-    { n: 'Espèces', c: '#EE6A10' },
+    { n: 'Paiement à la livraison', c: '#EE6A10' },
+    ...methods.map((m) => ({ n: m.label, c: (NETWORKS[m.network] ?? NETWORKS.autre).color })),
   ]
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2" data-testid="payment-badges">
       {items.map((i) => (
         <span key={i.n} className={cn('inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold', dark ? 'border-ivory/15 text-ivory/80' : 'border-ink/10 bg-white text-ink-700')}>
           <span className="h-2 w-2 rounded-full" style={{ background: i.c }} />
           {i.n}
         </span>
       ))}
+      <span className={cn('basis-full text-[11px]', dark ? 'text-ivory/50' : 'text-ink-400')}>{ONLINE_PAY_NOTE}</span>
     </div>
   )
 }

@@ -138,7 +138,7 @@ export default function Stock({ onChange }: { onChange?: () => void }) {
             </div>
             <div>
               <label className="label" htmlFor="st-note">Note (facultatif)</label>
-              <input id="st-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, 200))} className="input" placeholder={kind === 'entree' ? 'Ex. : fournisseur, n° de facture' : kind === 'sortie' ? 'Ex. : vente boutique Agboville, casse' : 'Ex. : inventaire mensuel'} />
+              <input id="st-note" value={note} onChange={(e) => setNote(e.target.value.slice(0, 200))} className="input" placeholder={kind === 'entree' ? 'Ex. : fournisseur, n° de facture' : kind === 'sortie' ? 'Ex. : vente en boutique à Oupoyo, casse' : 'Ex. : inventaire mensuel'} />
             </div>
             {formErr && <p className="rounded-lg bg-red-50 p-2.5 text-xs font-medium text-red-700">{formErr}</p>}
             {okMsg && <p className="rounded-lg bg-emerald-50 p-2.5 text-xs font-medium text-emerald-800">✓ {okMsg}</p>}

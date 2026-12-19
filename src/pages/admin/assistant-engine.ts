@@ -27,7 +27,7 @@ const valid = (o: AdminOrder) => o.status !== 'annulee'
 const who = (o: AdminOrder) => `${o.customer?.firstName ?? ''} ${o.customer?.lastName ?? ''}`.trim() || 'Client'
 const ago = (iso: string) => { const h = (Date.now() - t(iso)) / 3600000; return h < 1 ? `il y a ${Math.max(1, Math.round(h * 60))} min` : h < 24 ? `il y a ${Math.round(h)} h` : `il y a ${plural(Math.round(h / 24), 'jour')}` }
 const STATUS: Record<string, string> = { confirmee: 'Nouvelle', preparation: 'En préparation', expediee: 'Expédiée', livree: 'Livrée', annulee: 'Annulée' }
-const SHIP: Record<string, string> = { abidjan: 'Livraison Abidjan', interieur: 'Livraison intérieur', retrait: 'Retrait en boutique' }
+const SHIP: Record<string, string> = { livraison: 'Livraison (frais confirmés par WhatsApp)', abidjan: 'Livraison Abidjan', interieur: 'Livraison intérieur', retrait: 'Retrait en boutique' }
 
 // ───────────── Périodes ─────────────
 export interface Period { from: number; to: number; label: string; prev: { from: number; to: number; label: string } }
@@ -220,7 +220,7 @@ function socialPost(d: AssistantData, q: string): Reply {
   if (!c) return { text: 'Ajoutez d’abord des produits pour que je puisse rédiger une publication.' }
   const promoPrice = Math.round((c.price * 0.8) / 100) * 100
   return {
-    text: `✍️ **Publication prête à copier** (WhatsApp, Facebook, Instagram)\n\n✨ OFFRE SPÉCIALE Kosmos ✨\n\n${c.name} à **${fcfa(promoPrice)}** au lieu de ~~${fcfa(c.price)}~~ (−20 %) 🔥\n\n✅ Qualité garantie\n🚚 Livraison partout en Côte d’Ivoire (offerte dès 50 000 FCFA)\n💳 Paiement à la livraison, Wave, Orange Money, MTN, Moov\n\n⏳ Stock limité : seulement ${plural(c.stock, 'pièce')} !\n👉 Commandez sur notre site ou écrivez-nous au +225 01 40 81 04 15\n\n#Kosmos #Abidjan #Agboville #ModeCI`,
+    text: `✍️ **Publication prête à copier** (WhatsApp, Facebook, Instagram)\n\n✨ OFFRE SPÉCIALE Kosmos ✨\n\n${c.name} à **${fcfa(promoPrice)}** au lieu de ~~${fcfa(c.price)}~~ (−20 %) 🔥\n\n✅ Qualité garantie\n🚚 Livraison partout en Côte d’Ivoire\n💳 Paiement à la livraison\n↩️ Retour possible sous 2 jours\n\n⏳ Stock limité : seulement ${plural(c.stock, 'pièce')} !\n👉 Commandez sur notre site ou écrivez-nous au +225 01 40 81 04 15\n\n#Kosmos #Soubré #Méagui #ModeCI`,
     chips: ['Rédige une description produit', 'Idée de promotion'],
   }
 }
@@ -238,7 +238,7 @@ function description(d: AssistantData, q: string): Reply {
   }
   const b = benefits[cat] ?? ['Qualité sélectionnée par Kosmos', 'Pratique au quotidien', 'Excellent rapport qualité-prix']
   return {
-    text: `📝 **Description proposée pour « ${c.name} »**\n\n${c.name} : l’alliance du style et de la qualité, une sélection Kosmos choisie avec soin.\n\n${b.map((x) => '- ' + x).join('\n')}\n\nPrix : **${fcfa(c.price)}**. Livraison rapide à Abidjan et dans toute la Côte d’Ivoire, paiement à la livraison ou Mobile Money.\n\nVous pouvez copier ce texte et l’adapter (matière, dimensions, couleurs).`,
+    text: `📝 **Description proposée pour « ${c.name} »**\n\n${c.name} : l’alliance du style et de la qualité, une sélection Kosmos choisie avec soin.\n\n${b.map((x) => '- ' + x).join('\n')}\n\nPrix : **${fcfa(c.price)}**. Livraison partout en Côte d’Ivoire, paiement à la livraison.\n\nVous pouvez copier ce texte et l’adapter (matière, dimensions, couleurs).`,
     chips: ['Rédige un post pour la promo', 'Statistiques de ce produit'],
   }
 }
@@ -552,11 +552,14 @@ export function buildFacts(d: AssistantData) {
       }
     })(),
     codes_promo: ['KOSMOS10 : −10 % sur la commande', 'BIENVENUE : −5 000 FCFA dès 30 000 FCFA d’achat'],
-    livraison: 'Abidjan 2 000 FCFA, intérieur 3 500 FCFA, offerte dès 50 000 FCFA',
+    boutique: 'Oupoyo, axe Soubré – Méagui',
+    livraison: 'Partout en Côte d’Ivoire ; frais selon la ville, non calculés sur le site : le gérant les confirme au client par appel ou WhatsApp (pas de retrait en boutique, pas de livraison offerte)',
+    retours: 'Sous 2 jours après réception, quel que soit le motif ; article non porté et dans son emballage',
+    paiements: 'Paiement à la livraison toujours disponible ; paiement en ligne non disponible ; réseaux Mobile Money proposés seulement s’ils sont activés dans Espace gérant › Paiements',
     limites_des_donnees: [
       'Paiements : seul le moyen CHOISI par le client est enregistré ; aucun paiement n’est vérifié ou confirmé automatiquement, et le back-office n’a pas de statut de paiement (le gérant vérifie sur son téléphone marchand).',
       'Aucun prix d’achat enregistré : marge et bénéfice impossibles à calculer.',
-      'Le chiffre d’affaires inclut les frais de livraison et exclut les commandes annulées.',
+      'Le chiffre d’affaires exclut les commandes annulées ; les frais de livraison (confirmés par WhatsApp) ne sont pas enregistrés dans les commandes.',
       'Pas de données de visites du site, de paniers abandonnés ni d’avis clients.',
     ],
   }

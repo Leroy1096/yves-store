@@ -61,7 +61,7 @@ function OrderRow({ o, onUpdated }: { o: AdminOrder; onUpdated: (o: AdminOrder) 
               <dl className="mt-3 grid gap-1 text-sm sm:ml-auto sm:w-72">
                 <div className="flex justify-between"><dt className="text-ink-500">Sous-total</dt><dd>{fcfa(o.subtotal)}</dd></div>
                 {o.discount > 0 && <div className="flex justify-between text-gold-dark"><dt>Réduction</dt><dd>−{fcfa(o.discount)}</dd></div>}
-                <div className="flex justify-between"><dt className="text-ink-500">Livraison</dt><dd>{o.shipping_cost ? fcfa(o.shipping_cost) : 'Offerte'}</dd></div>
+                <div className="flex justify-between"><dt className="text-ink-500">Livraison</dt><dd>{(o.shipping_cost ? fcfa(o.shipping_cost) : o.shipping === 'livraison' ? 'À confirmer' : 'Offerte')}</dd></div>
                 <div className="flex justify-between border-t border-ink/10 pt-1 font-semibold"><dt>Total</dt><dd>{fcfa(o.total)}</dd></div>
               </dl>
             </div>
@@ -72,7 +72,9 @@ function OrderRow({ o, onUpdated }: { o: AdminOrder; onUpdated: (o: AdminOrder) 
                 {o.customer?.email && <p className="mt-0.5 text-xs text-ink-400">{o.customer.email}</p>}
                 <p className="mt-2 flex items-start gap-2 text-ink-500"><MapPin size={14} className="mt-0.5 shrink-0" />{o.shipping === 'retrait' ? 'Retrait en boutique' : [o.address?.details, o.address?.commune, o.address?.city].filter(Boolean).join(', ')}</p>
                 <p className="mt-1 flex items-center gap-2 text-ink-500"><Truck size={14} /> {SHIPPING[o.shipping as ShippingId]?.label ?? o.shipping}</p>
-                <p className="mt-1 text-ink-500">💳 {o.payment}</p>
+                <p className="mt-1 text-ink-500">💳 {o.payment}{o.address?.mm_phone ? ` · ${o.address.mm_phone}` : ''}</p>
+                {o.address?.note && <p className="mt-1 text-xs text-ink-500">📝 {o.address.note}</p>}
+                {o.shipping === 'livraison' && o.status !== 'annulee' && <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900">Frais de livraison à confirmer avec le client (appel ou WhatsApp).</p>}
               </div>
               {o.status === 'annulee' && <p className="rounded-xl bg-red-50 p-3 text-xs text-red-700">Annulée le {o.cancelled_at ? dateTime(o.cancelled_at) : '—'}{o.cancel_reason ? ` — ${o.cancel_reason}` : ''}. Les articles ont été remis en stock.</p>}
             </div>

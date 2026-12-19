@@ -11,7 +11,6 @@ export interface NavItem {
 export const navItems: NavItem[] = [
   { label: 'Nouveautés', to: '/boutique?tri=nouveautes' },
   { label: 'Ventes Flash', to: '/boutique?flash=1', hot: true },
-  { label: 'Livraison 24 h', to: '/boutique?express=1' },
   { label: 'Femme', to: '/boutique?genre=Femme' },
   { label: 'Homme', to: '/boutique?genre=Homme' },
   { label: 'Téléphone & Tech', to: '/boutique?cat=accessoires', cat: 'accessoires' },

@@ -230,7 +230,7 @@ export default function Account() {
               ))}
             </div>
           </div>
-          <p className="text-xs text-ivory/40">© {new Date().getFullYear()} Kosmos · Agboville & Abidjan</p>
+          <p className="text-xs text-ivory/40">© {new Date().getFullYear()} Kosmos · Oupoyo, axe Soubré – Méagui</p>
         </div>
       </section>
 

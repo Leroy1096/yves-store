@@ -1,25 +1,21 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Check, ChevronDown, CreditCard, Loader2, Lock, ShoppingBag, Store, Tag, Truck, X } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, Info, Loader2, Lock, ShoppingBag, Tag, Truck, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Img, Logo, Social } from '../components/ui'
 import { waLink } from '../lib/contact'
-import { cn, fcfa, FREE_SHIPPING, PROMOS, SHIPPING, type ShippingId } from '../lib/format'
+import { cn, fcfa, ONLINE_PAY_NOTE, PROMOS, SHIPPING, SHIPPING_NOTE, SHIPPING_TBD, type ShippingId } from '../lib/format'
+import { COD_LABEL, NETWORKS, useActivePayments } from '../lib/payments'
 import { cartDetailed, cartSubtotal, useCart, useOrders, type Order } from '../store'
 import { useAuth } from '../store/auth'
 import { supabase } from '../lib/supabase'
 import { formatPhone } from '../lib/auth-utils'
 
 import SearchSelect from '../components/SearchSelect'
-import { ABIDJAN_COMMUNES, CITIES, isExpressCity, POPULAR_CITIES } from '../data/cities'
-const PAYMENTS = [
-  { id: 'cod', label: 'Paiement à la livraison', sub: 'Espèces ou Mobile Money à la réception', color: '#EE6A10', mm: false },
-  { id: 'orange', label: 'Orange Money', sub: 'Confirmation par code USSD', color: '#FF7900', mm: true },
-  { id: 'mtn', label: 'MTN Mobile Money', sub: 'Confirmation sur votre téléphone', color: '#FFCB05', mm: true },
-  { id: 'wave', label: 'Wave', sub: 'Sans frais — lien de paiement par SMS', color: '#1DC3F0', mm: true },
-  { id: 'moov', label: 'Moov Money', sub: 'Flooz — confirmation par code', color: '#0066B3', mm: true },
-  { id: 'card', label: 'Carte bancaire', sub: 'Visa, Mastercard — 3D Secure', color: '#1A1F71', mm: false },
-]
+import { ABIDJAN_COMMUNES, CITIES, POPULAR_CITIES } from '../data/cities'
+/** Le paiement à la livraison est toujours proposé ; les réseaux Mobile Money n’apparaissent que s’ils sont activés par le gérant */
+type PayOption = { id: string; label: string; sub: string; color: string; text: string; mm: boolean; number?: string | null; account?: string | null }
+const COD: PayOption = { id: 'cod', label: COD_LABEL, sub: 'En espèces, à la réception du colis', color: '#EE6A10', text: '#fff', mm: false }
 /** Messages clairs pour les refus du serveur (stock, produit retiré, session…) */
 function orderErrorMessage(msg: string) {
   const [code, name, left] = msg.split('|')
@@ -27,7 +23,8 @@ function orderErrorMessage(msg: string) {
   if (code.includes('PRODUCT_UNAVAILABLE')) return `« ${name} » n’est plus disponible. Retirez-le de votre panier pour continuer.`
   if (code.includes('OPTION_REQUIRED')) return `Les options de « ${name} » ont changé (${left}). Retirez l’article du panier puis rajoutez-le en choisissant à nouveau.`
   if (code.includes('INVALID_QTY')) return 'Une quantité de votre panier est invalide (1 à 99 par article).'
-  if (code.includes('INVALID_SHIPPING')) return 'Mode de livraison invalide. Choisissez-en un à nouveau.'
+  if (code.includes('INVALID_SHIPPING')) return 'Mode de livraison invalide. Rechargez la page puis réessayez.'
+  if (code.includes('PAYMENT_UNAVAILABLE')) return 'Ce moyen de paiement n’est plus disponible. Choisissez « Paiement à la livraison » ou un autre moyen.'
   if (/jwt|auth|permission|row-level|policy/i.test(msg)) return 'Votre session a expiré. Reconnectez-vous pour valider la commande.'
   return 'La commande n’a pas pu être enregistrée. Vérifiez votre connexion puis réessayez.'
 }
@@ -57,8 +54,8 @@ export default function Checkout() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [f, setF] = useState({
     firstName: '', lastName: '', phone: '', email: '',
-    city: 'Abidjan', commune: 'Cocody', details: '', shipping: 'abidjan' as ShippingId,
-    payment: 'cod', mmPhone: '', card: '', exp: '', cvc: '', note: '',
+    city: '', commune: '', details: '', shipping: 'livraison' as ShippingId,
+    payment: 'cod', mmPhone: '', note: '',
   })
   const user = useAuth((s) => s.user)
   const profile = useAuth((s) => s.profile)
@@ -68,33 +65,39 @@ export default function Checkout() {
   useEffect(() => {
     if (!profile || prefilled) return
     setPrefilled(true)
-    const city = profile.city || 'Abidjan'
+    const city = profile.city || ''
     setF((s) => ({
       ...s,
       firstName: s.firstName || profile.first_name, lastName: s.lastName || profile.last_name,
       phone: s.phone || ((profile.contact_phone || profile.phone) ? formatPhone(profile.contact_phone || profile.phone).replace('+225 ', '') : ''),
       email: s.email || profile.email || '',
       city, commune: profile.commune || s.commune, details: s.details || profile.address || '',
-      shipping: isExpressCity(city) ? 'abidjan' : 'interieur',
     }))
   }, [profile, prefilled])
   const set = (k: keyof typeof f, v: string) => { setF((s) => ({ ...s, [k]: v })); setErrors((e) => ({ ...e, [k]: '' })) }
 
   const discount = promo && PROMOS[promo] ? PROMOS[promo].apply(subtotal) : 0
-  const shippingCost = f.shipping === 'retrait' || subtotal - discount >= FREE_SHIPPING ? 0 : SHIPPING[f.shipping].price
-  const total = Math.max(0, subtotal - discount + shippingCost)
-  const payment = PAYMENTS.find((p) => p.id === f.payment)!
+  // Frais de livraison : non calculés en ligne, confirmés par le gérant (appel / WhatsApp) selon la ville
+  const shippingCost = 0
+  const total = Math.max(0, subtotal - discount)
+  const { methods } = useActivePayments()
+  const payments: PayOption[] = [COD, ...methods.map((m) => {
+    const n = NETWORKS[m.network] ?? NETWORKS.autre
+    return { id: m.id, label: m.label, sub: m.number ? `Envoi au ${m.number}${m.account_name ? ` (${m.account_name})` : ''}` : 'Le gérant vous envoie les instructions', color: n.color, text: n.text, mm: true, number: m.number, account: m.account_name }
+  })]
+  // Si le gérant désactive le moyen choisi entre-temps : retour au paiement à la livraison
+  const payment = payments.find((p) => p.id === f.payment) ?? COD
   // Commande sur WhatsApp — réservée aux clients connectés (la page Commande exige un compte)
   const waOrderMessage = () => {
     const list = items.map((l) => `• ${l.qty} × ${l.product.name}${l.variant ? ` (${l.variant.replace(/ · /g, ', ')})` : ''} — ${fcfa(l.qty * l.unit)}`).join('\n')
-    const where = f.shipping === 'retrait' ? 'Retrait en boutique' : [f.details, f.city === 'Abidjan' ? f.commune : '', f.city].filter(Boolean).join(', ')
+    const where = [f.details, f.city === 'Abidjan' ? f.commune : '', f.city].filter(Boolean).join(', ')
     return [
       'Bonjour Kosmos 👋',
       'Je souhaite finaliser ma commande sur WhatsApp :',
       list,
       `Sous-total : ${fcfa(subtotal)}${discount ? `\nRéduction${promo ? ` (${promo})` : ''} : −${fcfa(discount)}` : ''}`,
-      `Livraison (${SHIPPING[f.shipping].label}) : ${shippingCost ? fcfa(shippingCost) : 'offerte'}`,
-      `Total : ${fcfa(total)}`,
+      `Livraison : ${SHIPPING.livraison.label} — frais à confirmer selon ma ville`,
+      `Total articles : ${fcfa(total)} (hors frais de livraison)`,
       `Paiement souhaité : ${payment.label}`,
       '',
       `Client : ${[f.firstName, f.lastName].filter(Boolean).join(' ')}${profile?.email && !profile.email.endsWith('@tel.yvesstore.ci') ? ` (${profile.email})` : ''}`,
@@ -111,16 +114,13 @@ export default function Checkout() {
       if (!phoneOk(f.phone)) e.phone = 'Numéro ivoirien invalide (ex. 07 00 00 00 00)'
       if (f.email && !/\S+@\S+\.\S+/.test(f.email)) e.email = 'E-mail invalide'
     }
-    if (s === 2 && f.shipping !== 'retrait') {
+    if (s === 2) {
+      if (f.city.trim().length < 2) e.city = 'Choisissez votre ville'
+      if (f.city === 'Abidjan' && !f.commune) e.commune = 'Choisissez votre commune'
       if (f.details.trim().length < 5) e.details = 'Précisez votre adresse (quartier, repère…)'
     }
     if (s === 3) {
       if (payment.mm && !phoneOk(f.mmPhone || f.phone)) e.mmPhone = 'Numéro Mobile Money invalide'
-      if (f.payment === 'card') {
-        if (f.card.replace(/\s/g, '').length < 16) e.card = 'Numéro de carte incomplet'
-        if (!/^\d{2}\/\d{2}$/.test(f.exp)) e.exp = 'MM/AA'
-        if (f.cvc.length < 3) e.cvc = 'CVC'
-      }
     }
     setErrors(e)
     return Object.keys(e).length === 0
@@ -143,7 +143,7 @@ export default function Checkout() {
       createdAt: new Date().toISOString(),
       customer: { firstName: f.firstName.trim(), lastName: f.lastName.trim(), phone: f.phone, email: f.email },
       address: { city: f.city, commune: f.city === 'Abidjan' ? f.commune : '', details: f.details },
-      shipping: f.shipping, payment: payment.label,
+      shipping: 'livraison', payment: payment.label,
       lines: items.map((l) => ({ id: l.product.id, name: l.product.name, qty: l.qty, price: l.unit, image: l.product.images[0], size: l.size, color: l.color, ...(l.options ? { options: l.options } : {}) })),
       subtotal, discount, shippingCost, total,
     }
@@ -152,7 +152,7 @@ export default function Checkout() {
     setPlaceErr('')
     // Le serveur recalcule prix, remise, livraison et total, et vérifie le stock
     const { data: saved, error } = await supabase.from('orders').insert({
-      id: order.id, user_id: user.id, customer: order.customer, address: order.address, shipping: order.shipping, payment: order.payment,
+      id: order.id, user_id: user.id, customer: order.customer, address: { ...order.address, ...(f.note.trim() ? { note: f.note.trim().slice(0, 200) } : {}), ...(payment.mm ? { mm_phone: f.mmPhone || f.phone } : {}) }, shipping: order.shipping, payment: order.payment,
       lines: order.lines, subtotal, discount, shipping_cost: shippingCost, total, promo_code: promo || null,
     }).select('lines, subtotal, discount, shipping_cost, total').single()
     if (error) {
@@ -224,9 +224,10 @@ export default function Checkout() {
       <dl className="mt-5 space-y-2.5 border-t border-ink/10 pt-5 text-sm">
         <div className="flex justify-between"><dt className="text-ink-500">Sous-total</dt><dd>{fcfa(subtotal)}</dd></div>
         {discount > 0 && <div className="flex justify-between text-gold-dark"><dt>Réduction</dt><dd>-{fcfa(discount)}</dd></div>}
-        <div className="flex justify-between"><dt className="text-ink-500">Livraison</dt><dd>{shippingCost === 0 ? <span className="font-semibold text-emerald-700">Offerte</span> : fcfa(shippingCost)}</dd></div>
-        <div className="flex items-baseline justify-between border-t border-ink/10 pt-4"><dt className="font-semibold">Total</dt><dd className="font-display text-3xl font-semibold">{fcfa(total)}</dd></div>
+        <div className="flex justify-between"><dt className="text-ink-500">Livraison</dt><dd className="font-medium text-ink-600">{SHIPPING_TBD}</dd></div>
+        <div className="flex items-baseline justify-between border-t border-ink/10 pt-4"><dt className="font-semibold">Total articles</dt><dd className="font-display text-3xl font-semibold">{fcfa(total)}</dd></div>
       </dl>
+      <p className="mt-3 flex gap-2 rounded-xl bg-ivory-200/70 px-3 py-2.5 text-xs text-ink-500"><Truck size={14} className="mt-0.5 shrink-0 text-gold" />{SHIPPING_NOTE}, puis réglés à la livraison.</p>
     </div>
   )
 
@@ -236,7 +237,7 @@ export default function Checkout() {
         <div className="container-x flex h-[72px] items-center justify-between">
           <Link to="/boutique" className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-500 hover:text-ink"><ArrowLeft size={16} /><span className="hidden sm:inline">Continuer mes achats</span></Link>
           <Link to="/"><Logo /></Link>
-          <span className="flex items-center gap-1.5 text-xs font-medium text-ink-500"><Lock size={14} className="text-gold" /><span className="hidden sm:inline">Paiement sécurisé</span></span>
+          <span className="flex items-center gap-1.5 text-xs font-medium text-ink-500"><Lock size={14} className="text-gold" /><span className="hidden sm:inline">Commande sécurisée</span></span>
         </div>
       </header>
 
@@ -282,34 +283,26 @@ export default function Checkout() {
               {step === 2 && (
                 <section>
                   <h1 className="h-display text-4xl">Livraison</h1>
-                  <div className="mt-8 space-y-3">
-                    {(Object.keys(SHIPPING) as ShippingId[]).map((id) => {
-                      const s = SHIPPING[id]; const free = id !== 'retrait' && subtotal - discount >= FREE_SHIPPING
-                      const disabled = (id === 'abidjan' && !isExpressCity(f.city)) || (id === 'interieur' && isExpressCity(f.city))
-                      return (
-                        <label key={id} className={cn('flex cursor-pointer items-center gap-4 rounded-2xl border p-5 transition', f.shipping === id ? 'border-ink bg-white shadow-sm' : 'border-ink/10 hover:border-ink/30', disabled && 'pointer-events-none opacity-40')}>
-                          <input type="radio" name="ship" className="sr-only" checked={f.shipping === id} onChange={() => set('shipping', id)} />
-                          <span className={cn('grid h-5 w-5 place-items-center rounded-full border-2', f.shipping === id ? 'border-ink' : 'border-ink/25')}>{f.shipping === id && <span className="h-2.5 w-2.5 rounded-full bg-ink" />}</span>
-                          {id === 'retrait' ? <Store size={20} className="text-gold" /> : <Truck size={20} className="text-gold" />}
-                          <span className="flex-1"><span className="block font-medium">{s.label}</span><span className="text-xs text-ink-500">{s.eta}</span></span>
-                          <span className="text-sm font-semibold">{s.price === 0 || free ? <span className="text-emerald-700">Gratuit</span> : fcfa(s.price)}</span>
-                        </label>
-                      )
-                    })}
+                  <div className="mt-8 flex items-start gap-4 rounded-2xl border border-ink bg-white p-5 shadow-sm" data-testid="shipping-option">
+                    <Truck size={20} className="mt-0.5 shrink-0 text-gold" />
+                    <span className="flex-1"><span className="block font-medium">{SHIPPING.livraison.label}</span><span className="text-xs text-ink-500">{SHIPPING_NOTE}.</span></span>
+                    <span className="shrink-0 text-sm font-semibold text-ink-600">{SHIPPING_TBD}</span>
                   </div>
                   <div className="mt-8 grid gap-5 sm:grid-cols-2">
                     <div>
                       <label className="label" htmlFor="city">Ville *</label>
-                      <SearchSelect id="city" value={f.city} options={CITIES} popular={POPULAR_CITIES} allowCustom searchPlaceholder="Rechercher une ville (ex. Bouaké)"
-                        onChange={(c) => setF((s) => ({ ...s, city: c, shipping: s.shipping === 'retrait' ? 'retrait' : isExpressCity(c) ? 'abidjan' : 'interieur' }))} />
+                      <SearchSelect id="city" value={f.city} options={CITIES} popular={POPULAR_CITIES} allowCustom placeholder="Choisir votre ville" searchPlaceholder="Rechercher une ville (ex. Soubré)"
+                        onChange={(c) => { setF((s) => ({ ...s, city: c })); setErrors((e) => ({ ...e, city: '' })) }} />
+                      {errors.city && <p className="mt-1 text-xs text-red-700">{errors.city}</p>}
                     </div>
                     {f.city === 'Abidjan' && (
                       <div>
                         <label className="label" htmlFor="commune">Commune *</label>
-                        <SearchSelect id="commune" value={f.commune} options={ABIDJAN_COMMUNES} onChange={(c) => set('commune', c)} searchPlaceholder="Rechercher une commune" noun={{ one: 'commune', many: 'communes' }} />
+                        <SearchSelect id="commune" value={f.commune} options={ABIDJAN_COMMUNES} onChange={(c) => set('commune', c)} placeholder="Choisir la commune" searchPlaceholder="Rechercher une commune" noun={{ one: 'commune', many: 'communes' }} />
+                        {errors.commune && <p className="mt-1 text-xs text-red-700">{errors.commune}</p>}
                       </div>
                     )}
-                    {f.shipping !== 'retrait' && <div className="sm:col-span-2"><Field {...fp('details')} label="Adresse précise *" placeholder="Quartier, rue, repère (ex. près de la pharmacie…)" /></div>}
+                    <div className="sm:col-span-2"><Field {...fp('details')} label="Adresse précise *" placeholder="Quartier, rue, repère (ex. près de la pharmacie…)" /></div>
                     <div className="sm:col-span-2"><Field {...fp('note')} label="Instructions pour le livreur (facultatif)" placeholder="Appeler avant d’arriver, portail bleu…" /></div>
                   </div>
                   <div className="mt-10 flex flex-col-reverse gap-3 sm:flex-row">
@@ -322,33 +315,30 @@ export default function Checkout() {
               {step === 3 && (
                 <section>
                   <h1 className="h-display text-4xl">Paiement</h1>
-                  <p className="mt-2 text-sm text-ink-500">Toutes les transactions sont chiffrées et sécurisées.</p>
-                  <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                    {PAYMENTS.map((p) => (
-                      <label key={p.id} className={cn('flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition', f.payment === p.id ? 'border-ink bg-white shadow-sm' : 'border-ink/10 hover:border-ink/30')}>
-                        <input type="radio" name="pay" className="sr-only" checked={f.payment === p.id} onChange={() => set('payment', p.id)} />
-                        <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[11px] font-bold text-white" style={{ background: p.color }}>{p.id === 'card' ? <CreditCard size={16} /> : p.label[0]}</span>
+                  <p role="note" data-testid="online-pay-note" className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    <Info size={17} className="mt-0.5 shrink-0" />
+                    <span><b>{ONLINE_PAY_NOTE}.</b> {methods.length ? 'Payez à la livraison ou par l’un des moyens Mobile Money ci-dessous : le gérant confirme la réception avec vous.' : 'Vous réglez votre commande à la livraison.'}</span>
+                  </p>
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    {payments.map((p) => (
+                      <label key={p.id} className={cn('flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition', payment.id === p.id ? 'border-ink bg-white shadow-sm' : 'border-ink/10 hover:border-ink/30')}>
+                        <input type="radio" name="pay" className="sr-only" checked={payment.id === p.id} onChange={() => set('payment', p.id)} />
+                        <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[11px] font-bold" style={{ background: p.color, color: p.text }}>{p.label[0]}</span>
                         <span className="flex-1"><span className="block text-sm font-semibold">{p.label}</span><span className="text-xs text-ink-500">{p.sub}</span></span>
-                        <span className={cn('mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2', f.payment === p.id ? 'border-ink bg-ink' : 'border-ink/25')}>{f.payment === p.id && <Check size={11} className="text-ivory" />}</span>
+                        <span className={cn('mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2', payment.id === p.id ? 'border-ink bg-ink' : 'border-ink/25')}>{payment.id === p.id && <Check size={11} className="text-ivory" />}</span>
                       </label>
                     ))}
                   </div>
                   <AnimatePresence mode="wait">
-                    <motion.div key={f.payment} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                    <motion.div key={payment.id} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
                       <div className="mt-6 rounded-2xl bg-ivory-200/70 p-5">
-                        {payment.mm && (
+                        {payment.mm ? (
                           <>
-                            <Field {...fp('mmPhone')} label={`Numéro ${payment.label}`} type="tel" placeholder={f.phone || '07 00 00 00 00'} />
-                            <p className="mt-3 text-xs text-ink-500">Après validation, vous recevrez une demande de paiement de <b>{fcfa(total)}</b> à confirmer sur votre téléphone.</p>
+                            <Field {...fp('mmPhone')} label={`Votre numéro ${payment.label}`} type="tel" placeholder={f.phone || '07 00 00 00 00'} />
+                            <p className="mt-3 text-xs text-ink-500">Le gérant vous appelle ou vous écrit sur WhatsApp pour confirmer la commande et les frais de livraison, puis vous indique le montant exact à envoyer{payment.number ? <> au <b>{payment.number}</b>{payment.account ? ` (${payment.account})` : ''}</> : ''}. N’envoyez rien avant cette confirmation.</p>
                           </>
-                        )}
-                        {f.payment === 'cod' && <p className="text-sm text-ink-600">Vous réglerez <b>{fcfa(total)}</b> au livreur, en espèces ou par Mobile Money. Préparez l’appoint si possible 🙏</p>}
-                        {f.payment === 'card' && (
-                          <div className="grid gap-4 sm:grid-cols-[1fr_110px_90px]">
-                            <Field {...fp('card')} label="Numéro de carte" inputMode="numeric" placeholder="4242 4242 4242 4242" maxLength={19} format={(v) => v.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim()} />
-                            <Field {...fp('exp')} label="Expiration" placeholder="MM/AA" maxLength={5} format={(v) => v.replace(/\D/g, '').slice(0, 4).replace(/^(\d{2})(\d)/, '$1/$2')} />
-                            <Field {...fp('cvc')} label="CVC" inputMode="numeric" placeholder="123" maxLength={4} format={(v) => v.replace(/\D/g, '')} />
-                          </div>
+                        ) : (
+                          <p className="text-sm text-ink-600">Vous réglerez <b>{fcfa(total)}</b> + les frais de livraison (confirmés avec vous par appel ou WhatsApp) au livreur, en espèces. Préparez l’appoint si possible 🙏</p>
                         )}
                       </div>
                     </motion.div>
@@ -356,13 +346,13 @@ export default function Checkout() {
 
                   <div className="mt-8 rounded-2xl border border-ink/10 p-5 text-sm">
                     <div className="flex justify-between gap-4"><span className="text-ink-500">Contact</span><span className="text-right">{f.firstName} {f.lastName} · {f.phone}</span><button onClick={() => setStep(1)} className="text-xs font-semibold text-gold-dark">Modifier</button></div>
-                    <div className="mt-3 flex justify-between gap-4 border-t border-ink/10 pt-3"><span className="text-ink-500">Livraison</span><span className="text-right">{f.shipping === 'retrait' ? 'Retrait en boutique' : `${f.details}, ${f.city === 'Abidjan' ? f.commune + ', ' : ''}${f.city}`}</span><button onClick={() => setStep(2)} className="text-xs font-semibold text-gold-dark">Modifier</button></div>
+                    <div className="mt-3 flex justify-between gap-4 border-t border-ink/10 pt-3"><span className="text-ink-500">Livraison</span><span className="text-right">{`${f.details}, ${f.city === 'Abidjan' && f.commune ? f.commune + ', ' : ''}${f.city}`}</span><button onClick={() => setStep(2)} className="text-xs font-semibold text-gold-dark">Modifier</button></div>
                   </div>
 
                   <div className="mt-10 flex flex-col-reverse gap-3 sm:flex-row">
                     <button onClick={() => setStep(2)} className="btn-outline" disabled={processing}>Retour</button>
                     <button onClick={place} disabled={processing} className="btn-gold flex-1">
-                      {processing ? <><Loader2 size={17} className="animate-spin" /> Traitement en cours…</> : <><Lock size={15} /> Confirmer la commande • {fcfa(total)}</>}
+                      {processing ? <><Loader2 size={17} className="animate-spin" /> Traitement en cours…</> : <><Lock size={15} /> Confirmer la commande • {fcfa(total)} + livraison</>}
                     </button>
                   </div>
                   {placeErr && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{placeErr}</p>}

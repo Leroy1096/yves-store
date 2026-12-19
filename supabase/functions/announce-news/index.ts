@@ -45,7 +45,7 @@ ${banner}<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${cards}</table>
 <p style="margin:20px 0 0;font-size:14px;line-height:1.6">📲 Une question, une taille, une réservation ? Écrivez-nous sur <a href="https://wa.me/2250140810415" style="color:#1d9e50;font-weight:bold">WhatsApp</a>.</p>
 <a href="${SITE}/boutique" style="display:inline-block;margin-top:16px;background:#EE6A10;color:#ffffff;text-decoration:none;font-size:12px;font-weight:bold;letter-spacing:1px;padding:12px 22px;border-radius:999px">TOUTE LA BOUTIQUE</a></td></tr>
-<tr><td style="padding:16px 28px;background:#F6F7FA;color:#77716a;font-size:11px;line-height:1.6">Kosmos · Agboville & Abidjan · +225 01 40 81 04 15<br>Vous recevez cet e-mail car vous êtes abonné(e) aux nouveautés. <a href="${esc(unsubUrl)}" style="color:#77716a">Se désabonner</a></td></tr>
+<tr><td style="padding:16px 28px;background:#F6F7FA;color:#77716a;font-size:11px;line-height:1.6">Kosmos · Oupoyo, axe Soubré – Méagui · +225 01 40 81 04 15<br>Vous recevez cet e-mail car vous êtes abonné(e) aux nouveautés. <a href="${esc(unsubUrl)}" style="color:#77716a">Se désabonner</a></td></tr>
 </table></td></tr></table></body></html>`
 }
 function emailText(a: Ann, firstName: string | null, unsubUrl: string) {

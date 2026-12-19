@@ -11,7 +11,7 @@ const RAW = [
   'Duékoué', 'Facobly', 'Ferkessédougou', 'Fresco', 'Gagnoa', 'Gbéléban', 'Gohitafla', 'Grand-Bassam', 'Grand-Lahou', 'Guéyo',
   'Guiglo', 'Guitry', 'Issia', 'Jacqueville', 'Kani', 'Kaniasso', 'Katiola', 'Kong', 'Korhogo', 'Koro',
   'Kouassi-Kouassikro', 'Kouibly', 'Koun-Fao', 'Kounahiri', 'Kouto', 'Lakota', 'Madinani', 'Man', 'Mankono', 'M’Bahiakro',
-  'M’Batto', 'M’Bengué', 'Méagui', 'Minignan', 'Nassian', 'Niakaramadougou', 'Odienné', 'Ouangolodougou', 'Ouaninou', 'Ouellé',
+  'M’Batto', 'M’Bengué', 'Méagui', 'Minignan', 'Nassian', 'Niakaramadougou', 'Odienné', 'Ouangolodougou', 'Ouaninou', 'Ouellé', 'Oupoyo',
   'Oumé', 'Prikro', 'Sakassou', 'Samatiguila', 'San-Pédro', 'Sandégué', 'Sassandra', 'Séguéla', 'Séguélon', 'Sikensi',
   'Sinématiali', 'Sinfra', 'Sipilou', 'Songon', 'Soubré', 'Taabo', 'Tabou', 'Taï', 'Tanda', 'Téhini',
   'Tengréla', 'Tiapoum', 'Tiassalé', 'Tiébissou', 'Touba', 'Toulépleu', 'Toumodi', 'Transua', 'Vavoua', 'Yakassé-Attobrou',
@@ -29,4 +29,4 @@ export const EXPRESS_CITIES = ['Abidjan', 'Anyama', 'Bingerville', 'Songon']
 export const isExpressCity = (c: string) => EXPRESS_CITIES.includes(c)
 
 /** Villes mises en avant en haut de la liste */
-export const POPULAR_CITIES = ['Abidjan', 'Agboville', 'Bouaké', 'Yamoussoukro', 'San-Pédro', 'Daloa', 'Korhogo']
+export const POPULAR_CITIES = ['Soubré', 'Méagui', 'Oupoyo', 'Abidjan', 'San-Pédro', 'Daloa', 'Bouaké', 'Yamoussoukro']

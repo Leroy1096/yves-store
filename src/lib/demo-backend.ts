@@ -24,6 +24,7 @@ interface DB {
   announcements?: Row[]
   product_reviews?: Row[]
   ai_actions_log?: Row[]
+  payment_methods?: Row[]
   seq: number
 }
 
@@ -160,8 +161,8 @@ function simulateShop(db: DB, addUser: AddUser) {
     }
     if (!lines.length) return
     const subtotal = lines.reduce((a, l) => a + l.qty * l.price, 0)
-    const shipping = r() < 0.12 ? 'retrait' : u.city === 'Abidjan' ? 'abidjan' : 'interieur'
-    const shipping_cost = shipping === 'retrait' || subtotal >= 50000 ? 0 : shipping === 'abidjan' ? 2000 : 3500
+    const shipping = 'livraison'
+    const shipping_cost = 0
     const first = uid ? !db.orders.some((o) => o.user_id === uid) : false
     const discount = first && subtotal >= 30000 && r() < 0.6 ? 5000 : 0
     const days = at / D
@@ -171,7 +172,7 @@ function simulateShop(db: DB, addUser: AddUser) {
     const o: Row = {
       id, user_id: uid, status,
       customer: { firstName: u.first, lastName: u.last, phone: fmtPhone(u.phone), email: u.email ?? '' },
-      address: { city: u.city, commune: u.commune, details: shipping === 'retrait' ? '' : pick(['Près de la pharmacie', 'Face au marché', 'Derrière l’église', 'Carrefour principal', 'Immeuble bleu, 2e étage', 'Non loin de la station']) },
+      address: { city: u.city, commune: u.commune, details: pick(['Près de la pharmacie', 'Face au marché', 'Derrière l’église', 'Carrefour principal', 'Immeuble bleu, 2e étage', 'Non loin de la station']) },
       shipping, payment: pick(PAY), lines, subtotal, discount, shipping_cost, total: subtotal - discount + shipping_cost,
       created_at: d.toISOString(), cancelled_at: null, cancel_reason: null,
     }
@@ -263,15 +264,15 @@ function history(db: DB, addUser: AddUser, events: { t: number; run: () => void 
       }
       if (!lines.length) continue
       const subtotal = lines.reduce((a, l) => a + l.qty * l.price, 0)
-      const shipping = r() < 0.12 ? 'retrait' : u.city === 'Abidjan' ? 'abidjan' : 'interieur'
-      const shipping_cost = shipping === 'retrait' || subtotal >= 50000 ? 0 : shipping === 'abidjan' ? 2000 : 3500
+      const shipping = 'livraison'
+      const shipping_cost = 0
       const cancelled = r() < 0.1
       const d = new Date(at)
       const id = 'KS-' + Math.floor(at / 1000).toString(36).toUpperCase().slice(-5) + Math.floor(r() * 1296).toString(36).toUpperCase().padStart(2, '0')
       const o: Row = {
         id, user_id: u.id, status: cancelled ? 'annulee' : 'livree',
         customer: { firstName: u.first, lastName: u.last, phone: fmtPhone(u.phone), email: u.email },
-        address: { city: u.city, commune: u.commune, details: shipping === 'retrait' ? '' : pick(['Près de la pharmacie', 'Face au marché', 'Carrefour principal', 'Immeuble bleu, 2e étage']) },
+        address: { city: u.city, commune: u.commune, details: pick(['Près de la pharmacie', 'Face au marché', 'Carrefour principal', 'Immeuble bleu, 2e étage']) },
         shipping, payment: pick(PAY), lines, subtotal, discount: 0, shipping_cost, total: subtotal + shipping_cost,
         created_at: d.toISOString(), cancelled_at: cancelled ? new Date(at + 3 * H).toISOString() : null,
         cancel_reason: cancelled ? pick(['J’ai changé d’avis', 'Délai de livraison trop long', 'Erreur dans ma commande (taille, couleur, quantité)']) : null,
@@ -435,6 +436,7 @@ class Query {
     const t = this.table
     if (t === 'catalog_products') return db.catalog_products
     if (t === 'catalog_categories') return db.catalog_categories
+    if (t === 'payment_methods') return (db.payment_methods ?? []).filter((m) => m.active || isAdmin())
     if (t === 'profiles') return db.profiles.filter((p) => p.id === uid() || isAdmin())
     if (t === 'orders') return db.orders.filter((o) => isAdmin() || (uid() && o.user_id === uid()))
     if (t === 'stock_movements' || t === 'whatsapp_requests' || t === 'password_reset_log' || t === 'announcements' || t === 'news_subscribers' || t === 'ai_actions_log' || t === 'product_reviews') return isAdmin() ? ((db[t] ?? []) as Row[]) : []
@@ -448,7 +450,8 @@ class Query {
       // Commande réservée aux clients inscrits et connectés
       if (!uid() || o.user_id !== uid()) return fail('new row violates row-level security policy')
       // Comme le serveur : prix, remise, livraison et total recalculés, stock vérifié
-      if (!['abidjan', 'interieur', 'retrait'].includes(o.shipping)) return fail('INVALID_SHIPPING')
+      if (o.shipping !== 'livraison') return fail('INVALID_SHIPPING')
+      if (o.payment !== 'Paiement à la livraison' && !(db.payment_methods ?? []).some((m) => m.active && m.label === o.payment)) return fail('PAYMENT_UNAVAILABLE')
       const lines: Row[] = []; let sub = 0; const need = new Map<string, number>()
       for (const l of (o.lines ?? []) as Row[]) {
         const q = Number(l.qty); if (!Number.isInteger(q) || q < 1 || q > 99) return fail('INVALID_QTY')
@@ -463,7 +466,7 @@ class Query {
       for (const [id, q] of need) { const c = db.catalog_products.find((x) => x.id === id)!; if (c.stock < q) return fail(`OUT_OF_STOCK|${c.name}|${c.stock}`) }
       const code = String(o.promo_code ?? '').trim().toUpperCase()
       const disc = code === 'KOSMOS10' ? Math.round(sub * 0.1) : code === 'BIENVENUE' && sub >= 30000 ? 5000 : 0
-      const ship = o.shipping === 'retrait' || sub - disc >= 50000 ? 0 : o.shipping === 'abidjan' ? 2000 : 3500
+      const ship = 0 // frais confirmés par le gérant (appel / WhatsApp)
       Object.assign(o, { lines, subtotal: sub, discount: disc, shipping_cost: ship, total: Math.max(0, sub - disc + ship), promo_code: disc ? code : null })
       db.orders.push(o)
       for (const l of o.lines ?? []) {
@@ -675,6 +678,27 @@ async function rpc(name: string, a: Row = {}): Promise<Res> {
       if (!admin) return ok(null)
       const all = [...db.orders.map((o) => o.created_at), ...db.stock_movements.map((m) => m.created_at)].sort()
       return ok(all[0]?.slice(0, 10) ?? null)
+    }
+    case 'admin_save_payment_method': {
+      if (!admin) return need()!
+      const list = (db.payment_methods ??= [])
+      const net = String(a.p_network ?? ''); const label = String(a.p_label ?? '').trim().slice(0, 40)
+      if (!['orange', 'mtn', 'moov', 'wave', 'autre'].includes(net)) return fail('INVALID_NETWORK')
+      if (label.length < 2 || label.toLowerCase() === 'paiement à la livraison') return fail('INVALID_LABEL')
+      if (list.some((m) => m.id !== a.p_id && String(m.label).toLowerCase() === label.toLowerCase())) return fail('DUPLICATE_LABEL')
+      const fields = { network: net, label, number: String(a.p_number ?? '').trim().slice(0, 30) || null, account_name: String(a.p_account_name ?? '').trim().slice(0, 60) || null, updated_at: iso() }
+      if (!a.p_id) {
+        const m = { id: uuid(), ...fields, active: !!a.p_active, sort: list.reduce((x, y) => Math.max(x, Number(y.sort) + 1), 0), created_at: iso() }
+        list.push(m); return out(m)
+      }
+      const m = list.find((x) => x.id === a.p_id); if (!m) return fail('NOT_FOUND')
+      Object.assign(m, fields, a.p_active == null ? {} : { active: !!a.p_active }); return out(m)
+    }
+    case 'admin_delete_payment_method': {
+      if (!admin) return need()!
+      const list = (db.payment_methods ??= []); const i = list.findIndex((x) => x.id === a.p_id)
+      if (i >= 0) list.splice(i, 1)
+      return out(i >= 0)
     }
     case 'admin_create_category': {
       if (!admin) return need()!

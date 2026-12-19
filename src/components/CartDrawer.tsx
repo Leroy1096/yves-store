@@ -3,7 +3,7 @@ import { Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { products } from '../data/products'
-import { FREE_SHIPPING, fcfa } from '../lib/format'
+import { fcfa, SHIPPING_NOTE } from '../lib/format'
 import { cartDetailed, cartSubtotal, useCart, useUI } from '../store'
 import { Img } from './ui'
 import { useAuth } from '../store/auth'
@@ -15,8 +15,6 @@ export default function CartDrawer() {
   const signedIn = useAuth((s) => !!s.user)
   const items = cartDetailed(lines)
   const subtotal = cartSubtotal(lines)
-  const remaining = Math.max(0, FREE_SHIPPING - subtotal)
-  const pct = Math.min(100, (subtotal / FREE_SHIPPING) * 100)
   const upsell = products.filter((p) => !lines.some((l) => l.productId === p.id) && p.price <= 9500 && !p.sizes && !p.priceOptions?.length).slice(0, 3)
 
   useEffect(() => {
@@ -43,13 +41,10 @@ export default function CartDrawer() {
 
             {items.length > 0 && (
               <div className="border-b border-ink/10 px-6 py-4">
-                <p className="flex items-center gap-2 text-[13px]">
-                  <Truck size={16} className="text-gold" />
-                  {remaining > 0 ? <>Plus que <b>{fcfa(remaining)}</b> pour la livraison offerte</> : <b>Félicitations ! La livraison est offerte 🎉</b>}
+                <p className="flex items-start gap-2 text-[13px] text-ink-600">
+                  <Truck size={16} className="mt-0.5 shrink-0 text-gold" />
+                  <span><b className="text-ink">Livraison partout en Côte d’Ivoire.</b> {SHIPPING_NOTE}.</span>
                 </p>
-                <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-ink/10">
-                  <motion.div className="h-full rounded-full bg-gradient-to-r from-gold-dark to-gold-light" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, ease: 'easeOut' }} />
-                </div>
               </div>
             )}
 
@@ -108,7 +103,7 @@ export default function CartDrawer() {
             {items.length > 0 && (
               <div className="border-t border-ink/10 bg-ivory-100 px-6 py-5">
                 <div className="flex items-center justify-between text-sm"><span className="text-ink-500">Sous-total</span><span className="text-lg font-semibold">{fcfa(subtotal)}</span></div>
-                <p className="mt-1 text-xs text-ink-400">Livraison et codes promo calculés à l’étape suivante.</p>
+                <p className="mt-1 text-xs text-ink-400">Frais de livraison confirmés par appel ou WhatsApp · codes promo à l’étape suivante.</p>
                 <button onClick={() => { closeCart(); nav(signedIn ? '/commande' : '/compte?redirect=/commande&raison=commande') }} className="btn-dark mt-4 w-full">{signedIn ? 'Commander' : 'Se connecter pour commander'} • {fcfa(subtotal)}</button>
                 {!signedIn && <p className="mt-2 text-center text-[11px] text-ink-400">Un compte client est nécessaire pour passer commande.</p>}
                 <button onClick={closeCart} className="mt-2 w-full py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-500 hover:text-ink">Continuer mes achats</button>

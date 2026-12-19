@@ -9,10 +9,9 @@ import { cn } from '../lib/format'
 import { useAuth } from '../store/auth'
 import { Social } from './ui'
 
-export const coupons = [
+export const coupons: { code: string; value: string; cond: string; tag: string; auto?: boolean }[] = [
   { code: 'BIENVENUE', value: '-5 000 F', cond: 'dès 30 000 FCFA d’achat', tag: 'Nouveaux clients' },
   { code: 'KOSMOS10', value: '-10 %', cond: 'sur toute la commande', tag: 'Tout le monde' },
-  { code: 'LIVRAISON', value: 'Offerte', cond: 'livraison dès 50 000 FCFA', tag: 'Automatique', auto: true },
 ]
 
 export function CouponTicket({ c, dark = false }: { c: (typeof coupons)[number]; dark?: boolean }) {

@@ -128,7 +128,7 @@ function OrderCard({ o, defaultOpen = false, onChange }: { o: DbOrder; defaultOp
                 <div className="space-y-1">
                   <p className="flex justify-between"><span className="text-ink-500">Sous-total</span>{fcfa(o.subtotal)}</p>
                   {o.discount > 0 && <p className="flex justify-between text-gold-dark"><span>Réduction</span>-{fcfa(o.discount)}</p>}
-                  <p className="flex justify-between"><span className="text-ink-500">Livraison</span>{o.shipping_cost ? fcfa(o.shipping_cost) : 'Offerte'}</p>
+                  <p className="flex justify-between"><span className="text-ink-500">Livraison</span>{(o.shipping_cost ? fcfa(o.shipping_cost) : o.shipping === 'livraison' ? 'À confirmer' : 'Offerte')}</p>
                   <p className="flex justify-between font-semibold"><span>Total</span>{fcfa(o.total)}</p>
                 </div>
               </div>
@@ -357,9 +357,9 @@ export default function Dashboard() {
                   {nextTier ? (
                     <>
                       <div className="mt-6 h-2 overflow-hidden rounded-full bg-ivory/10"><motion.div className="h-full rounded-full bg-gradient-to-r from-gold-dark to-gold-light" initial={{ width: 0 }} animate={{ width: `${Math.min(100, (spent / nextTier) * 100)}%` }} transition={{ duration: 1 }} /></div>
-                      <p className="mt-3 text-sm text-ivory/70">Encore <b className="text-gold-light">{fcfa(nextTier - spent)}</b> pour atteindre le niveau {nextTier === 100000 ? 'Argent (-5 % permanent)' : 'Or (-10 % + livraison offerte)'}.</p>
+                      <p className="mt-3 text-sm text-ivory/70">Encore <b className="text-gold-light">{fcfa(nextTier - spent)}</b> pour atteindre le niveau {nextTier === 100000 ? 'Argent (-5 % permanent)' : 'Or (-10 %)'}.</p>
                     </>
-                  ) : <p className="mt-4 text-sm text-ivory/70">Vous profitez de -10 % et de la livraison offerte sur toutes vos commandes. Merci !</p>}
+                  ) : <p className="mt-4 text-sm text-ivory/70">Vous profitez de -10 % sur toutes vos commandes. Merci !</p>}
                 </div>
 
                 <div>

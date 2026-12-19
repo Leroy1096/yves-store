@@ -14,7 +14,7 @@ const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '
 const fcfa = (n: unknown) => `${Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA`
 const when = (d?: string | null) => new Date(d ?? Date.now()).toLocaleString('fr-FR', { timeZone: 'Africa/Abidjan', dateStyle: 'full', timeStyle: 'short' })
 const short = (first?: string | null, last?: string | null) => `${first ?? ''} ${last ? last.trim().slice(0, 1) + '.' : ''}`.trim() || 'Client'
-const SHIP: Record<string, string> = { abidjan: 'Livraison Abidjan', interieur: 'Livraison intérieur', retrait: 'Retrait en boutique' }
+const SHIP: Record<string, string> = { livraison: 'Livraison', abidjan: 'Livraison Abidjan', interieur: 'Livraison intérieur', retrait: 'Retrait en boutique' }
 const KIND: Record<string, string> = { reset_password: 'Code mot de passe oublié', order_tracking: 'Suivi de commande', order_cancel: 'Annulation de commande' }
 const MOTIF: Record<string, string> = { suivi: 'suivi', confirmation: 'confirmation', aide: 'demande d’aide' }
 
@@ -67,11 +67,12 @@ Deno.serve(async (req) => {
 ${row('Client', esc(who))}${row('Passée le', esc(when(o.created_at)))}${row('Livraison', `${esc(SHIP[o.shipping] ?? o.shipping)} — ${esc(place)}`)}${row('Paiement choisi', esc(o.payment))}${o.promo_code ? row('Code promo', esc(o.promo_code)) : ''}</table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px">${items}</table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px">
-${row('Sous-total', fcfa(o.subtotal))}${o.discount ? row('Réduction', '− ' + fcfa(o.discount)) : ''}${row('Livraison', o.shipping_cost ? fcfa(o.shipping_cost) : 'Offerte')}
-<tr><td style="padding:10px 0;font-size:15px">TOTAL</td><td style="padding:10px 0;font-size:20px;font-weight:bold;color:#C2470A">${fcfa(o.total)}</td></tr></table>
+${row('Sous-total', fcfa(o.subtotal))}${o.discount ? row('Réduction', '− ' + fcfa(o.discount)) : ''}${row('Livraison', o.shipping_cost ? fcfa(o.shipping_cost) : o.shipping === 'livraison' ? 'À confirmer avec le client' : 'Offerte')}
+<tr><td style="padding:10px 0;font-size:15px">${o.shipping === 'livraison' ? 'TOTAL ARTICLES' : 'TOTAL'}</td><td style="padding:10px 0;font-size:20px;font-weight:bold;color:#C2470A">${fcfa(o.total)}</td></tr></table>
+${o.shipping === 'livraison' ? `<p style="font-size:13px;color:#13254F">📞 Appelez ou écrivez au client (numéro dans l’Espace gérant) pour lui confirmer les <b>frais de livraison</b> vers ${esc(place)}.</p>` : ''}
 <p style="font-size:12px;color:#77716a">⚠️ Le paiement n’est pas vérifié automatiquement : contrôlez sur votre téléphone marchand avant d’expédier.</p>`, 'Ouvrez l’Espace gérant → Commandes pour la préparer.')
       return json(await send(`🛍️ Nouvelle commande ${o.id} — ${fcfa(o.total)} (${who})`, html,
-        `Nouvelle commande ${o.id}\nClient : ${who}\n${n} article(s) — Total ${fcfa(o.total)}\n${SHIP[o.shipping] ?? o.shipping} — ${place}\nPaiement choisi : ${o.payment}\nEspace gérant → Commandes.`))
+        `Nouvelle commande ${o.id}\nClient : ${who}\n${n} article(s) — Total ${fcfa(o.total)}\n${SHIP[o.shipping] ?? o.shipping} — ${place}\nPaiement choisi : ${o.payment}${o.shipping === 'livraison' ? '\nFrais de livraison à confirmer avec le client.' : ''}\nEspace gérant → Commandes.`))
     }
     const html = frame(`❌ Commande ${esc(o.id)} annulée`, `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${row('Client', esc(who))}${row('Montant', fcfa(o.total))}${row('Passée le', esc(when(o.created_at)))}${row('Annulée le', esc(when(o.cancelled_at)))}${row('Motif', esc(o.cancel_reason || 'Sans motif'))}</table>

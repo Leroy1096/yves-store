@@ -3,7 +3,7 @@ import { PHONE_DISPLAY, WA_CLIENT_LINK } from '../lib/contact'
 
 /** Pages légales : Conditions générales de vente + Politique de confidentialité.
  *  Les règles décrites ici sont celles réellement appliquées par le site (frais de port,
- *  annulation 24 h, pas de retour sauf article défectueux, données collectées, sous-traitants). */
+ *  annulation 24 h, retour sous 2 jours, données collectées, sous-traitants). */
 const CONTACT_EMAIL = 'yvesstore1@gmail.com'
 const UPDATED = '14 novembre 2026'
 
@@ -35,7 +35,7 @@ export function Conditions() {
     <Shell title="Conditions générales de vente" other={{ to: '/confidentialite', label: 'Politique de confidentialité' }}
       intro="Les présentes conditions s’appliquent à toute commande passée sur le site ou l’application Kosmos. En validant une commande, vous les acceptez.">
       <S t="1. Le vendeur">
-        <p><b>Kosmos</b>, boutique de mode, bijoux, chaussures, accessoires de téléphone et produits capillaires, basée en Côte d’Ivoire (Agboville et Abidjan).</p>
+        <p><b>Kosmos</b>, boutique de mode, bijoux, chaussures, accessoires de téléphone et produits capillaires, basée à <b>Oupoyo, sur l’axe Soubré – Méagui</b> (Côte d’Ivoire). Nous livrons partout en Côte d’Ivoire.</p>
         <p>Contact : WhatsApp / téléphone <b>{PHONE_DISPLAY}</b> — e-mail <b>{CONTACT_EMAIL}</b>. Les informations légales de l’entreprise sont communiquées sur simple demande.</p>
       </S>
       <S t="2. Compte client">
@@ -43,28 +43,29 @@ export function Conditions() {
       </S>
       <S t="3. Prix">
         <p>Les prix sont indiqués en <b>francs CFA (FCFA)</b>, toutes taxes comprises. Certains articles (par exemple les perruques) ont un prix qui dépend de l’option choisie (longueur, qualité) : le prix affiché est mis à jour selon vos choix et vérifié par notre serveur au moment de la commande.</p>
-        <p>Les frais de livraison s’ajoutent au prix des articles (voir article 6). Les codes promo s’appliquent selon leurs conditions affichées.</p>
+        <p>Les frais de livraison s’ajoutent au prix des articles. Ils dépendent de votre ville et vous sont <b>confirmés par le gérant</b> (appel ou WhatsApp) avant l’expédition (voir article 6). Les codes promo s’appliquent selon leurs conditions affichées.</p>
       </S>
       <S id="paiement" t="4. Commande et paiement">
-        <p>La commande est enregistrée dès sa validation ; vous recevez un numéro de commande (KS-…). Moyens de paiement acceptés : <b>paiement à la livraison</b> (espèces) et <b>Mobile Money</b> (Wave, Orange Money, MTN, Moov).</p>
+        <p>La commande est enregistrée dès sa validation ; vous recevez un numéro de commande (KS-…). Le <b>paiement à la livraison</b> (espèces) est toujours accepté. Le <b>paiement en ligne n’est pas disponible pour le moment</b>. Selon les disponibilités, certains moyens Mobile Money peuvent être proposés au moment de la commande : seuls ceux affichés sont acceptés.</p>
         <p>Les paiements Mobile Money sont vérifiés par notre équipe avant l’expédition. Nous ne stockons jamais vos codes secrets Mobile Money ni vos données bancaires.</p>
       </S>
       <S t="5. Annulation">
-        <p>Vous pouvez annuler une commande depuis « Mon compte » <b>dans les 24 heures</b> suivant la commande, tant qu’elle n’a pas été expédiée. Une commande <b>expédiée ou livrée ne peut plus être annulée</b> : seuls un article défectueux ou une erreur de notre part donnent lieu à un échange ou à un remboursement (article 7).</p>
+        <p>Vous pouvez annuler une commande depuis « Mon compte » <b>dans les 24 heures</b> suivant la commande, tant qu’elle n’a pas été expédiée. Une commande <b>expédiée ou livrée ne peut plus être annulée</b> ; après réception, vous pouvez en revanche retourner un article sous 2 jours (article 7).</p>
         <p>En cas d’annulation d’une commande déjà payée par Mobile Money, le remboursement est effectué sous 48 heures.</p>
       </S>
       <S id="livraison" t="6. Livraison">
         <ul className="list-disc space-y-1 pl-5">
-          <li><b>Abidjan</b> : 2 000 FCFA, livraison sous 24 h pour une commande passée avant 14 h.</li>
-          <li><b>Intérieur du pays</b> : 3 500 FCFA, 48 à 72 h.</li>
-          <li><b>Retrait en boutique</b> : gratuit.</li>
-          <li>Livraison <b>offerte dès 50 000 FCFA</b> d’achat.</li>
+          <li>Nous livrons <b>partout en Côte d’Ivoire</b>, depuis Oupoyo (axe Soubré – Méagui).</li>
+          <li>Les <b>frais et le délai de livraison dépendent de votre ville</b> : ils ne sont pas calculés sur le site. Après votre commande, le gérant vous appelle ou vous écrit sur WhatsApp pour vous les confirmer.</li>
+          <li>Les frais de livraison se règlent à la réception, avec la commande.</li>
+          <li>Il n’y a pas de retrait en boutique : toutes les commandes sont livrées.</li>
         </ul>
-        <p>Les délais sont indicatifs. Nous vous contactons sur WhatsApp pour convenir du rendez-vous de livraison. Vérifiez votre colis à la réception.</p>
+        <p>Les délais sont indicatifs. Nous convenons avec vous du rendez-vous de livraison. Vérifiez votre colis à la réception.</p>
       </S>
-      <S id="retours" t="7. Pas de retour, sauf article défectueux">
-        <p>Les articles achetés <b>ne sont ni repris ni échangés</b>. Vérifiez bien la taille, la couleur et le modèle avant de valider votre commande ; en cas de doute, écrivez-nous sur WhatsApp avant d’acheter.</p>
-        <p><b>Exception :</b> si l’article reçu est <b>défectueux</b> ou si nous avons fait <b>une erreur</b> (mauvais article, mauvaise taille ou couleur), nous l’échangeons ou vous remboursons. Signalez-le-nous sur WhatsApp <b>dès la réception</b>, avec votre numéro de commande et une photo de l’article. L’échange ou le remboursement est effectué après vérification.</p>
+      <S id="retours" t="7. Retours : 2 jours maximum">
+        <p>Vous pouvez retourner un article <b>dans les 2 jours suivant sa réception</b>, <b>quel que soit le motif</b>.</p>
+        <p>Conditions : l’article doit être <b>non porté</b>, en parfait état et <b>dans son emballage d’origine</b>. Passé ce délai de 2 jours, aucun retour n’est accepté.</p>
+        <p>Pour faire un retour, écrivez-nous sur WhatsApp avec votre numéro de commande (KS-…) : nous convenons ensemble de la récupération de l’article. L’échange ou le remboursement est effectué après vérification de l’article.</p>
       </S>
       <S t="8. Avis clients">
         <p>Les clients connectés peuvent publier un avis et une note sur un article. Les avis doivent rester respectueux ; Kosmos peut masquer un avis injurieux, hors sujet ou contenant des données personnelles. Le badge « Achat vérifié » s’affiche si vous avez commandé l’article.</p>

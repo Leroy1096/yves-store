@@ -13,9 +13,9 @@ import SearchBar from './SearchBar'
 import { Img, Logo } from './ui'
 
 const perks = [
-  { icon: Truck, text: 'Livraison offerte dès 50 000 FCFA' },
+  { icon: Truck, text: 'Livraison partout en Côte d’Ivoire' },
   { icon: Ticket, text: '-10 % avec le code KOSMOS10' },
-  { icon: BadgeCheck, text: 'Paiement à la livraison & Mobile Money' },
+  { icon: BadgeCheck, text: 'Paiement à la livraison · retour sous 2 jours' },
 ]
 
 function PromoStrip() {

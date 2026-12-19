@@ -2,12 +2,22 @@ export const fcfa = (n: number) => `${new Intl.NumberFormat('fr-FR').format(Math
 export const discount = (price: number, compareAt?: number) => (compareAt ? Math.round((1 - price / compareAt) * 100) : 0)
 export const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
-export const FREE_SHIPPING = 50000
+/** Kosmos : une seule option — livraison partout en Côte d'Ivoire.
+ *  Les frais ne sont pas calculés en ligne : le gérant les confirme par appel / WhatsApp selon la ville. */
 export const SHIPPING = {
+  livraison: { label: 'Livraison partout en Côte d’Ivoire', eta: 'Frais et délai confirmés par appel ou WhatsApp', price: 0 },
+  // Anciennes options : conservées uniquement pour afficher les commandes passées
   abidjan: { label: 'Livraison express Abidjan', eta: 'Sous 24 h', price: 2000 },
   interieur: { label: 'Livraison intérieur du pays', eta: '48 – 72 h', price: 3500 },
-  retrait: { label: 'Retrait en boutique', eta: 'Dès demain — Agboville ou Cocody', price: 0 },
+  retrait: { label: 'Retrait en boutique', eta: 'Retrait en boutique', price: 0 },
 } as const
+export const SHIPPING_NOTE = 'Frais de livraison confirmés par le gérant (appel ou WhatsApp) selon votre ville'
+export const SHIPPING_TBD = 'À confirmer'
+/** Retours : 2 jours après réception, quel que soit le motif, article non porté et dans son emballage */
+export const RETURN_DAYS = 2
+export const RETURN_SHORT = 'Retour possible sous 2 jours après réception'
+export const STORE_LOCATION = 'Oupoyo, axe Soubré – Méagui'
+export const ONLINE_PAY_NOTE = 'Paiement en ligne non disponible pour le moment'
 export type ShippingId = keyof typeof SHIPPING
 
 export const PROMOS: Record<string, { label: string; apply: (subtotal: number) => number }> = {

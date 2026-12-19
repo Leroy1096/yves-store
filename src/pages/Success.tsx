@@ -48,7 +48,7 @@ export default function Success() {
     { i: Check, t: 'Commande reçue', d: 'À l’instant' },
     { i: Phone, t: 'Appel de confirmation', d: 'Sous 30 minutes' },
     { i: Package, t: 'Préparation', d: 'Emballage soigné' },
-    { i: Truck, t: order.shipping === 'retrait' ? 'Prête en boutique' : 'Livraison', d: SHIPPING[order.shipping].eta },
+    { i: Truck, t: order.shipping === 'retrait' ? 'Prête en boutique' : 'Livraison', d: SHIPPING[order.shipping]?.eta ?? '' },
   ]
   return (
     <main className="min-h-screen bg-ivory">
@@ -89,8 +89,8 @@ export default function Success() {
           <dl className="mt-4 space-y-2 border-t border-ink/10 pt-5 text-sm">
             <div className="flex justify-between"><dt className="text-ink-500">Sous-total</dt><dd>{fcfa(order.subtotal)}</dd></div>
             {order.discount > 0 && <div className="flex justify-between text-gold-dark"><dt>Réduction</dt><dd>-{fcfa(order.discount)}</dd></div>}
-            <div className="flex justify-between"><dt className="text-ink-500">Livraison</dt><dd>{order.shippingCost ? fcfa(order.shippingCost) : 'Offerte'}</dd></div>
-            <div className="flex justify-between border-t border-ink/10 pt-3 text-base font-semibold"><dt>Total</dt><dd className="font-display text-2xl">{fcfa(order.total)}</dd></div>
+            <div className="flex justify-between"><dt className="text-ink-500">Livraison</dt><dd>{order.shippingCost ? fcfa(order.shippingCost) : order.shipping === 'livraison' ? 'À confirmer (appel / WhatsApp)' : 'Offerte'}</dd></div>
+            <div className="flex justify-between border-t border-ink/10 pt-3 text-base font-semibold"><dt>{order.shipping === 'livraison' ? 'Total articles' : 'Total'}</dt><dd className="font-display text-2xl">{fcfa(order.total)}</dd></div>
           </dl>
           <div className="mt-6 grid gap-4 rounded-2xl bg-ivory-200/70 p-5 text-sm sm:grid-cols-2">
             <div><p className="label">Livraison</p><p>{order.shipping === 'retrait' ? 'Retrait en boutique' : `${order.address.details}, ${order.address.commune ? order.address.commune + ', ' : ''}${order.address.city}`}</p></div>

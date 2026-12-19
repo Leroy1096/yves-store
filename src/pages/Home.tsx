@@ -8,22 +8,26 @@ import { Img, Page } from '../components/ui'
 import { shortCat } from '../data/nav'
 import { categories, isFlash, products, type AgeGroup, type Product } from '../data/products'
 import { WA_CLIENT_LINK } from '../lib/contact'
-import { cn, fcfa } from '../lib/format'
+import { cn, fcfa, ONLINE_PAY_NOTE } from '../lib/format'
+import { mmSummary, useActivePayments } from '../lib/payments'
 import { useRecent } from '../store'
 
 /* ───────────────────────── Carrousel principal (bannières Kosmos, sans photo produit) ───────────────────────── */
 const slides = [
   { eyebrow: 'Bienvenue chez Kosmos', title: 'Tout votre style, un seul endroit', sub: 'Mode, chaussures, bijoux, accessoires de téléphone et soins cheveux, livrés partout en Côte d’Ivoire.', cta: 'Découvrir la boutique', to: '/boutique', bg: 'from-[#0A1A3F] via-[#13254F] to-[#24365F]', glow: 'bg-gold/40' },
-  { eyebrow: 'Livraison rapide', title: 'En 24 h à Abidjan', sub: 'Intérieur du pays en 48 à 72 h. Livraison offerte dès 50 000 F d’achat.', cta: 'Commander', to: '/boutique', bg: 'from-[#C2470A] via-[#EE6A10] to-[#FDB52B]', glow: 'bg-white/25' },
+  { eyebrow: 'Livraison', title: 'Partout en Côte d’Ivoire', sub: 'Expédié depuis Oupoyo (axe Soubré – Méagui). Frais confirmés par appel ou WhatsApp selon votre ville.', cta: 'Commander', to: '/boutique', bg: 'from-[#C2470A] via-[#EE6A10] to-[#FDB52B]', glow: 'bg-white/25' },
   { eyebrow: 'Code KOSMOS10', title: '-10 % sur votre commande', sub: 'Saisissez le code KOSMOS10 au moment de payer. Valable sur toute la boutique.', cta: 'J’en profite', to: '/boutique', bg: 'from-[#13254F] via-[#0A1A3F] to-[#3a1d0b]', glow: 'bg-gold-light/40' },
-  { eyebrow: 'Paiement facile', title: 'Payez à la livraison', sub: 'Ou par Orange Money, MTN MoMo, Wave et Moov Money. Simple et sûr.', cta: 'Voir la boutique', to: '/boutique', bg: 'from-[#0A1A3F] via-[#24365F] to-[#C2470A]', glow: 'bg-gold/30' },
+  { eyebrow: 'Paiement facile', title: 'Payez à la livraison', sub: `${ONLINE_PAY_NOTE}. Vous réglez simplement à la réception de votre colis.`, cta: 'Voir la boutique', to: '/boutique', bg: 'from-[#0A1A3F] via-[#24365F] to-[#C2470A]', glow: 'bg-gold/30' },
 ]
 
 function HeroCarousel() {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   useEffect(() => { if (paused) return; const t = setInterval(() => setI((x) => (x + 1) % slides.length), 5200); return () => clearInterval(t) }, [paused])
-  const s = slides[i]
+  const { methods } = useActivePayments()
+  const base = slides[i]
+  // Les réseaux Mobile Money ne sont cités que s’ils sont activés par le gérant
+  const s = base.eyebrow === 'Paiement facile' && methods.length ? { ...base, sub: `Ou par ${mmSummary(methods)}. ${ONLINE_PAY_NOTE}.` } : base
   return (
     <div className="group relative aspect-[16/10] overflow-hidden rounded-xl bg-ink sm:aspect-[21/9] lg:aspect-auto lg:h-full" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <AnimatePresence initial={false}>
@@ -93,8 +97,8 @@ function CampaignTiles({ className = '' }: { className?: string }) {
 /** Colonne de droite tant que la boutique n’a pas encore d’articles */
 function ComingSoonSide() {
   const perks = [
-    { icon: Truck, t: 'Livraison 24 h', d: 'Abidjan · 48–72 h intérieur' },
-    { icon: Wallet, t: 'Paiement à la livraison', d: 'ou Mobile Money' },
+    { icon: Truck, t: 'Livraison', d: 'Partout en Côte d’Ivoire' },
+    { icon: Wallet, t: 'Paiement à la livraison', d: 'Paiement en ligne bientôt' },
     { icon: Gift, t: 'Code KOSMOS10', d: '-10 % sur votre commande' },
   ]
   return (
@@ -356,12 +360,13 @@ function ForYouFeed() {
 
 /* ───────────────────────── Réassurance ───────────────────────── */
 function TrustBar() {
+  const { methods } = useActivePayments()
   const items = [
-    { icon: Truck, t: 'Livraison 24 h', d: 'Abidjan & Agboville' },
-    { icon: Wallet, t: 'Paiement à la livraison', d: 'ou Orange, MTN, Wave, Moov' },
-    { icon: PackageCheck, t: 'Article défectueux ?', d: 'Échangé ou remboursé' },
+    { icon: Truck, t: 'Livraison', d: 'Partout en Côte d’Ivoire' },
+    { icon: Wallet, t: 'Paiement à la livraison', d: methods.length ? `ou ${mmSummary(methods)}` : 'Paiement en ligne bientôt' },
+    { icon: PackageCheck, t: 'Retour sous 2 jours', d: 'Quel que soit le motif' },
     { icon: ShieldCheck, t: 'Achat sécurisé', d: 'Produits vérifiés' },
-    { icon: MapPin, t: '2 boutiques', d: 'Agboville & Riviera 2' },
+    { icon: MapPin, t: 'Notre boutique', d: 'Oupoyo, axe Soubré – Méagui' },
     { icon: MessageCircle, t: 'Service client', d: 'Sur WhatsApp, 7 j/7' },
   ]
   return (
