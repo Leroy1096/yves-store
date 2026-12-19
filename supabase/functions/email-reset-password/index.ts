@@ -19,6 +19,16 @@ const RESEND = Deno.env.get('RESEND_API_KEY')
 // Resend : sans domaine vérifié, seule l'adresse de test onboarding@resend.dev est autorisée
 const SENDER = BREVO ? (Deno.env.get('BREVO_SENDER') || 'yvesstore1@gmail.com') : (Deno.env.get('RESEND_FROM') || 'onboarding@resend.dev')
 const NOTIFY = Deno.env.get('NOTIFY_EMAIL') || 'yvesstore1@gmail.com'
+// Lien de réinitialisation : UNIQUEMENT vers le site Kosmos (sinon un pirate pourrait
+// faire envoyer au client un vrai e-mail dont le lien renvoie le jeton vers SON site)
+const SITE = (Deno.env.get('SITE_URL') || 'https://yves-store.vercel.app').replace(/\/+$/, '')
+const safeRedirect = (u: unknown) => {
+  const s = String(u ?? '')
+  if (s.length > 300) return undefined
+  if (s === SITE || s.startsWith(SITE + '/')) return s
+  if (/^https:\/\/[a-z0-9-]+-kouamelan-s-projects\.vercel\.app\/[^\s]*$/.test(s)) return s
+  return undefined
+}
 
 async function sendMail(to: string, toName: string, subject: string, html: string, text: string): Promise<{ ok: boolean; error?: string }> {
   try {
@@ -88,6 +98,13 @@ Deno.serve(async (req) => {
   const email = String(body.email ?? '').trim().toLowerCase().slice(0, 160)
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ ok: false, error: 'Adresse e-mail invalide.' }, 400)
   const neutral = json({ ok: true, configured: true })
+  // Plafond global anti-robots : 30 demandes en 10 minutes pour toute la boutique
+  const { count: recentAll } = await admin.from('password_reset_log').select('id', { count: 'exact', head: true })
+    .eq('channel', 'email').eq('event', 'demande').gte('created_at', new Date(Date.now() - 600_000).toISOString())
+  if ((recentAll ?? 0) >= 30) {
+    await admin.from('security_log').insert({ event: 'rate_limit_email_reset', detail: 'Plus de 30 demandes de lien en 10 min' })
+    return json({ ok: false, error: 'Trop de demandes en ce moment. Réessayez dans quelques minutes.' }, 429)
+  }
   if (email.endsWith('@tel.yvesstore.ci')) return neutral // comptes créés avec un numéro : pas d'e-mail réel
 
   const { data: uid } = await admin.rpc('resolve_account', { p_identifier: email })
@@ -99,12 +116,13 @@ Deno.serve(async (req) => {
     .eq('user_id', uid).eq('channel', 'email').eq('event', 'demande').gte('created_at', since)
   if ((count ?? 0) >= 3) {
     await log(uid, name, 'limite', 'Plus de 3 demandes en 1 heure')
-    return json({ ok: false, error: 'Trop de demandes. Réessayez dans une heure ou demandez un code sur WhatsApp.' }, 429)
+    // Réponse neutre (comme pour un compte inexistant) : un pirate ne peut pas savoir si l'e-mail est inscrit
+    return neutral
   }
   await log(uid, name, 'demande', 'Demande de lien par e-mail')
 
-  const redirectTo = /^https:\/\/[^\s]+$/.test(String(body.redirect_to ?? '')) ? String(body.redirect_to) : undefined
-  const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: 'recovery', email, options: redirectTo ? { redirectTo } : undefined })
+  const redirectTo = safeRedirect(body.redirect_to) ?? `${SITE}/reinitialiser`
+  const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo } })
   const url = link?.properties?.action_link
   if (linkErr || !url) {
     await log(uid, name, 'echec', `Lien non généré : ${linkErr?.message ?? 'inconnu'}`)

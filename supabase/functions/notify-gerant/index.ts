@@ -9,6 +9,7 @@ const SECRET = Deno.env.get('NOTIFY_WEBHOOK_SECRET')
 const FROM = Deno.env.get('RESEND_FROM') || 'onboarding@resend.dev'
 const TO = Deno.env.get('NOTIFY_EMAIL') || 'yvesstore1@gmail.com'
 
+const safeEq = (a: string, b: string) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0 } // comparaison à temps constant
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } })
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 const fcfa = (n: unknown) => `${Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA`
@@ -38,7 +39,7 @@ async function send(subject: string, html: string, text: string) {
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ ok: false }, 405)
-  if (!SECRET || req.headers.get('x-notify-secret') !== SECRET) return json({ ok: false }, 401)
+  if (!SECRET || !safeEq(req.headers.get('x-notify-secret') ?? '', SECRET)) return json({ ok: false }, 401)
   if (!RESEND) return json({ ok: false, error: 'NOT_CONFIGURED' })
   let body: { kind?: string; ref?: string }
   try { body = await req.json() } catch { return json({ ok: false }, 400) }

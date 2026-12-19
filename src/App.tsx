@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import AndroidBack from './components/AndroidBack'
+import MfaGate from './components/MfaGate'
 import CartDrawer from './components/CartDrawer'
 import Footer from './components/Footer'
 import Header from './components/Header'
@@ -82,6 +83,7 @@ export default function App() {
     <>
       <ScrollTop />
       <AndroidBack />
+      <MfaGate />
       {!minimal && <Header />}
       <Suspense fallback={<div className="min-h-[70vh]" />}>
         <div key={pathname.startsWith('/gerant') ? 'gerant' : pathname} className="page-enter">

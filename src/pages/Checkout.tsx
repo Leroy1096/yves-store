@@ -25,6 +25,13 @@ function orderErrorMessage(msg: string) {
   if (code.includes('INVALID_QTY')) return 'Une quantité de votre panier est invalide (1 à 99 par article).'
   if (code.includes('INVALID_SHIPPING')) return 'Mode de livraison invalide. Rechargez la page puis réessayez.'
   if (code.includes('PAYMENT_UNAVAILABLE')) return 'Ce moyen de paiement n’est plus disponible. Choisissez « Paiement à la livraison » ou un autre moyen.'
+  // Protections anti-fraude du serveur (audit sécurité)
+  if (code.includes('ACCOUNT_BLOCKED')) return 'Votre compte est suspendu. Contactez Kosmos sur WhatsApp au +225 01 40 81 04 15.'
+  if (code.includes('TOO_MANY_PENDING')) return 'Vous avez déjà beaucoup de commandes en attente. Attendez leur traitement ou contactez-nous sur WhatsApp.'
+  if (code.includes('RATE_LIMIT')) return 'Trop de commandes en peu de temps. Patientez un peu puis réessayez.'
+  if (code.includes('INVALID_CUSTOMER')) return 'Vérifiez votre prénom et votre numéro de téléphone (ex. 07 08 09 10 11).'
+  if (code.includes('INVALID_ADDRESS')) return 'Vérifiez votre ville de livraison.'
+  if (code.includes('INVALID_ORDER_ID')) return 'Erreur technique sur la commande. Rechargez la page puis réessayez.'
   if (/jwt|auth|permission|row-level|policy/i.test(msg)) return 'Votre session a expiré. Reconnectez-vous pour valider la commande.'
   return 'La commande n’a pas pu être enregistrée. Vérifiez votre connexion puis réessayez.'
 }

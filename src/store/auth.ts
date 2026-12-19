@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { identifierToAuthEmail, isEmail, normalizePhone, phoneToAuthEmail, translateAuthError } from '../lib/auth-utils'
 import { DEMO, supabase, supabaseReady } from '../lib/supabase'
 import { demoEmailByName } from '../lib/demo-backend'
+import { mfaNeeded } from '../lib/mfa'
 
 export interface Profile {
   id: string
@@ -39,6 +40,8 @@ interface AuthState {
   profile: Profile | null
   /** null = pas encore vérifié */
   isAdmin: boolean | null
+  /** true = mot de passe correct, mais le code de double authentification (2FA) reste à saisir */
+  mfaPending: boolean
   init: () => void
   loadProfile: () => Promise<void>
   signUp: (i: SignUpInput) => Promise<Result>
@@ -60,6 +63,7 @@ export const useAuth = create<AuthState>()((set, get) => ({
   user: null,
   profile: null,
   isAdmin: null,
+  mfaPending: false,
 
   init: () => {
     if (initialised || !supabaseReady) return
@@ -71,7 +75,7 @@ export const useAuth = create<AuthState>()((set, get) => ({
     supabase.auth.onAuthStateChange((_e, session) => {
       const prev = get().user?.id
       set({ session, user: session?.user ?? null, ready: true })
-      if (!session) set({ profile: null, isAdmin: null })
+      if (!session) set({ profile: null, isAdmin: null, mfaPending: false })
       else if (session.user.id !== prev) { set({ isAdmin: null }); setTimeout(() => get().loadProfile(), 0) }
     })
   },
@@ -81,6 +85,10 @@ export const useAuth = create<AuthState>()((set, get) => ({
     if (!uid) return
     const seq = ++profileSeq
     let tries = 0
+    // 2FA activée mais code pas encore saisi : le serveur refuse les droits de gérant tant que ce n'est pas fait
+    const pending = await mfaNeeded()
+    if (seq !== profileSeq || get().user?.id !== uid) return
+    set({ mfaPending: pending })
     // On vérifie le rôle (gérant / client) avec le jeton de session déjà prêt ;
     // une réponse obsolète ou en erreur n’écrase jamais un résultat valide.
     for (;;) {
@@ -109,8 +117,8 @@ export const useAuth = create<AuthState>()((set, get) => ({
     } else {
       phone = normalizePhone(identifier)
       if (!phone) return { ok: false, error: 'Numéro invalide. Exemple : 07 08 09 10 11' }
-      const { data: exists } = await supabase.rpc('phone_exists', { p: phone })
-      if (exists) return { ok: false, error: 'Ce numéro est déjà inscrit. Connectez-vous plutôt.' }
+      // (Sécurité) Plus de vérification publique « ce numéro existe-t-il ? » : elle permettait à n'importe qui
+      // de tester des numéros. Un numéro déjà inscrit est refusé par Supabase (« already registered »).
       email = phoneToAuthEmail(phone)
     }
     const { data, error } = await supabase.auth.signUp({
@@ -141,7 +149,7 @@ export const useAuth = create<AuthState>()((set, get) => ({
 
   signOut: async () => {
     await supabase.auth.signOut()
-    set({ session: null, user: null, profile: null, isAdmin: null })
+    set({ session: null, user: null, profile: null, isAdmin: null, mfaPending: false })
   },
 
   updateProfile: async (patch) => {
