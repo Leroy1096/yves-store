@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, Gift, Heart, Loader2, Mail, MapPin, Package, Phone, Sparkles, User } from 'lucide-react'
+import { ArrowLeft, Gift, Heart, Loader2, Mail, MapPin, Package, Sparkles, User } from 'lucide-react'
 import { requestResetCode } from '../lib/whatsapp'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
@@ -32,7 +32,8 @@ function LoginForm({ onDone, switchTo }: { onDone: () => void; switchTo: () => v
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr('')
-    if (!id.trim() || !pw) return setErr('Renseignez votre identifiant et votre mot de passe.')
+    if (!id.trim() || !pw) return setErr('Renseignez votre adresse e-mail et votre mot de passe.')
+    if (!isEmail(id) && normalizePhone(id)) return setErr('La connexion se fait avec votre adresse e-mail (pas avec le numéro).')
     setLoading(true)
     const r = await signIn(id, pw)
     setLoading(false)
@@ -46,8 +47,7 @@ function LoginForm({ onDone, switchTo }: { onDone: () => void; switchTo: () => v
   }
   const sendWaCode = async () => {
     setErr(''); setResetMsg('')
-    if (!id.trim()) return setErr('Saisissez d’abord votre e-mail ou votre numéro de téléphone ci-dessus.')
-    if (!isEmail(id) && !normalizePhone(id)) return setErr('Numéro invalide. Exemple : 07 08 09 10 11')
+    if (!isEmail(id)) return setErr('Saisissez d’abord l’adresse e-mail de votre compte ci-dessus.')
     setLoading(true); const r = await requestResetCode(id); setLoading(false)
     if (!r.ok) return setErr(r.error)
     setResetMsg('Demande reçue ! Si un compte existe, votre code arrive sur le WhatsApp enregistré dans votre compte en quelques minutes (8 h – 20 h). Cliquez ensuite sur « J’ai déjà reçu mon code ».')
@@ -57,7 +57,7 @@ function LoginForm({ onDone, switchTo }: { onDone: () => void; switchTo: () => v
     <form onSubmit={submit} className="space-y-5" noValidate>
       {err && <FormAlert>{err}</FormAlert>}
       {resetMsg && <FormAlert tone="success">{resetMsg}</FormAlert>}
-      <TextField id="login-id" label="E-mail ou numéro de téléphone" icon={<User size={17} />} value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" placeholder="vous@exemple.ci ou 07 08 09 10 11" />
+      <TextField id="login-id" label="Adresse e-mail" type="email" icon={<Mail size={17} />} value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" placeholder="vous@exemple.ci" />
       <PasswordField id="login-pw" label="Mot de passe" value={pw} onChange={setPw} autoComplete="current-password"
         right={<button type="button" onClick={() => setForgot(!forgot)} className="mb-1.5 text-xs font-semibold text-gold-dark hover:underline">Mot de passe oublié ?</button>} />
       <AnimatePresence>
@@ -65,19 +65,18 @@ function LoginForm({ onDone, switchTo }: { onDone: () => void; switchTo: () => v
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
             <div className="rounded-2xl bg-ivory-200/80 p-4 text-sm">
               <p className="font-semibold">Réinitialiser votre mot de passe</p>
-              <p className="mt-1 text-ink-500">Saisissez votre <b>e-mail ou numéro</b> ci-dessus : vous recevez un <b>code à 6 chiffres sur votre WhatsApp</b> (le numéro enregistré sur votre compte).</p>
-              <button type="button" onClick={sendWaCode} disabled={loading} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#1ebe5a] disabled:opacity-60">
-                {loading ? <Loader2 size={15} className="animate-spin" /> : <Social.WhatsApp size={15} />} Recevoir un code sur WhatsApp
+              <p className="mt-1 text-ink-500">Saisissez votre <b>adresse e-mail</b> ci-dessus : vous recevez <b>automatiquement</b> un lien pour choisir un nouveau mot de passe.</p>
+              <button type="button" onClick={sendReset} disabled={loading} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-ivory transition hover:bg-gold hover:text-ink disabled:opacity-60">
+                {loading ? <Loader2 size={15} className="animate-spin" /> : <Mail size={15} />} Recevoir le lien par e-mail
               </button>
-              <Link to={`/reinitialiser${id.trim() ? `?id=${encodeURIComponent(id.trim())}` : ''}`} className="mt-2.5 block text-center text-xs font-semibold text-ink underline-offset-4 hover:underline">J’ai déjà reçu mon code →</Link>
-              {isEmail(id) && (
-                <div className="mt-3 border-t border-ink/10 pt-3">
-                  <button type="button" onClick={sendReset} disabled={loading} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-ink/15 bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-ink transition hover:border-ink/40 disabled:opacity-60">
-                    {loading ? <Loader2 size={15} className="animate-spin" /> : <Mail size={15} />} Recevoir un lien par e-mail
-                  </button>
-                  <p className="mt-1.5 text-center text-[11px] text-ink-500">Envoi automatique, immédiat, 24 h/24 — lien sécurisé valable 1 heure.</p>
-                </div>
-              )}
+              <p className="mt-1.5 text-center text-[11px] text-ink-500">Envoi immédiat, 24 h/24 — lien sécurisé valable 1 heure. Pensez aux courriers indésirables.</p>
+              <div className="mt-3 border-t border-ink/10 pt-3">
+                <p className="text-[12px] text-ink-500">Plus accès à votre e-mail ? Recevez un code sur le <b>numéro WhatsApp enregistré dans votre compte</b> (envoyé par la boutique, 8 h – 20 h).</p>
+                <button type="button" onClick={sendWaCode} disabled={loading} className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#25D366] bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] text-[#128C4A] transition hover:bg-[#25D366] hover:text-white disabled:opacity-60">
+                  {loading ? <Loader2 size={15} className="animate-spin" /> : <Social.WhatsApp size={15} />} Recevoir un code sur WhatsApp
+                </button>
+                <Link to={`/reinitialiser${id.trim() ? `?id=${encodeURIComponent(id.trim())}` : ''}`} className="mt-2 block text-center text-xs font-semibold text-ink underline-offset-4 hover:underline">J’ai déjà reçu mon code →</Link>
+              </div>
             </div>
           </motion.div>
         )}
@@ -103,8 +102,7 @@ function LoginForm({ onDone, switchTo }: { onDone: () => void; switchTo: () => v
 
 function SignupForm({ onDone, switchTo, onHold }: { onDone: () => void; switchTo: () => void; onHold: (v: boolean) => void }) {
   const signUp = useAuth((s) => s.signUp)
-  const [method, setMethod] = useState<'email' | 'phone'>('email')
-  const [f, setF] = useState({ firstName: '', lastName: '', email: '', phone: '', pw: '', pw2: '', terms: false, newsletter: true })
+  const [f, setF] = useState({ firstName: '', lastName: '', email: '', pw: '', pw2: '', terms: false, newsletter: true })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(false)
@@ -115,8 +113,7 @@ function SignupForm({ onDone, switchTo, onHold }: { onDone: () => void; switchTo
     const x: Record<string, string> = {}
     if (f.firstName.trim().length < 2) x.firstName = 'Prénom requis'
     if (f.lastName.trim().length < 2) x.lastName = 'Nom requis'
-    if (method === 'email' && !isEmail(f.email)) x.email = 'Adresse e-mail invalide'
-    if (method === 'phone' && !normalizePhone(f.phone)) x.phone = 'Numéro ivoirien invalide (10 chiffres, ex. 07 08 09 10 11)'
+    if (!isEmail(f.email)) x.email = 'Adresse e-mail invalide'
     if (!passwordRules.every((r) => r.test(f.pw))) x.pw = 'Le mot de passe ne respecte pas les critères'
     if (!f.pw2) x.pw2 = 'Répétez votre mot de passe'
     else if (f.pw !== f.pw2) x.pw2 = 'Les deux mots de passe ne correspondent pas'
@@ -124,7 +121,7 @@ function SignupForm({ onDone, switchTo, onHold }: { onDone: () => void; switchTo
     setErrors(x)
     if (Object.keys(x).length) return
     setLoading(true); onHold(true)
-    const r = await signUp({ method, identifier: method === 'email' ? f.email : f.phone, password: f.pw, firstName: f.firstName, lastName: f.lastName, newsletter: f.newsletter })
+    const r = await signUp({ method: 'email', identifier: f.email, password: f.pw, firstName: f.firstName, lastName: f.lastName, newsletter: f.newsletter })
     setLoading(false)
     if (r.ok) onDone(); else { onHold(false); setErr(r.error) }
   }
@@ -132,30 +129,12 @@ function SignupForm({ onDone, switchTo, onHold }: { onDone: () => void; switchTo
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       {err && <FormAlert>{err}</FormAlert>}
-      <div>
-        <span className="label">S’inscrire avec</span>
-        <div className="relative grid grid-cols-2 rounded-xl bg-ivory-200 p-1">
-          {(['email', 'phone'] as const).map((m) => (
-            <button key={m} type="button" onClick={() => { setMethod(m); setErrors({}) }} className={cn('relative z-10 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition', method === m ? 'text-ink' : 'text-ink-500 hover:text-ink')}>
-              {method === m && <motion.span layoutId="method" className="absolute inset-0 -z-10 rounded-lg bg-white shadow-sm" transition={{ type: 'spring', damping: 30, stiffness: 400 }} />}
-              {m === 'email' ? <Mail size={16} /> : <Phone size={16} />}{m === 'email' ? 'E-mail' : 'Téléphone'}
-            </button>
-          ))}
-        </div>
-      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField id="su-first" label="Prénom" value={f.firstName} onChange={(e) => set('firstName', e.target.value)} error={errors.firstName} autoComplete="given-name" placeholder="Aya" />
         <TextField id="su-last" label="Nom" value={f.lastName} onChange={(e) => set('lastName', e.target.value)} error={errors.lastName} autoComplete="family-name" placeholder="Kouamé" />
       </div>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={method} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
-          {method === 'email' ? (
-            <TextField id="su-email" label="Adresse e-mail" type="email" icon={<Mail size={17} />} value={f.email} onChange={(e) => set('email', e.target.value)} error={errors.email} autoComplete="email" placeholder="vous@exemple.ci" />
-          ) : (
-            <TextField id="su-phone" label="Numéro de téléphone" type="tel" inputMode="tel" icon={<span className="text-sm font-semibold text-ink-500">🇨🇮</span>} value={f.phone} onChange={(e) => set('phone', e.target.value)} error={errors.phone} autoComplete="tel" placeholder="07 08 09 10 11" hint="Orange, MTN ou Moov — vous vous connecterez avec ce numéro." />
-          )}
-        </motion.div>
-      </AnimatePresence>
+      <TextField id="su-email" label="Adresse e-mail" type="email" icon={<Mail size={17} />} value={f.email} onChange={(e) => set('email', e.target.value)} error={errors.email} autoComplete="email" placeholder="vous@exemple.ci"
+        hint="Elle sert à vous connecter et à récupérer votre mot de passe automatiquement. Votre numéro WhatsApp vous sera demandé ensuite (Mon compte ou à la commande)." />
       <div>
         <PasswordField id="su-pw" label="Mot de passe" value={f.pw} onChange={(v) => set('pw', v)} error={errors.pw} autoComplete="new-password" />
         <PasswordMeter password={f.pw} />

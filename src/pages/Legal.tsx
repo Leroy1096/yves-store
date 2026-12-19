@@ -86,7 +86,7 @@ export function Confidentialite() {
       intro="Nous protégeons vos données personnelles conformément à la loi ivoirienne n° 2013-450 du 19 juin 2013 relative à la protection des données à caractère personnel. Voici, simplement, ce que nous collectons et pourquoi.">
       <S t="1. Données collectées">
         <ul className="list-disc space-y-1 pl-5">
-          <li><b>Compte</b> : prénom, nom, e-mail ou numéro WhatsApp, date de naissance (facultative), mot de passe (enregistré chiffré, jamais lisible par nous).</li>
+          <li><b>Compte</b> : prénom, nom, adresse e-mail, numéro WhatsApp (ajouté après l’inscription), date de naissance (facultative), mot de passe (enregistré chiffré, jamais lisible par nous).</li>
           <li><b>Commandes</b> : articles, adresse et commune de livraison, numéro de contact, moyen de paiement choisi.</li>
           <li><b>Avis</b> : note et commentaire, publiés avec votre prénom et l’initiale de votre nom.</li>
           <li><b>Nouveautés</b> (si vous vous abonnez) : e-mail et/ou numéro WhatsApp.</li>

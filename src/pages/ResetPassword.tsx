@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { FormAlert, MatchHint, PasswordField, PasswordMeter, TextField } from '../components/AuthFields'
 import { Logo, Social } from '../components/ui'
-import { isEmail, normalizePhone, passwordRules } from '../lib/auth-utils'
+import { isEmail, passwordRules } from '../lib/auth-utils'
 import { requestResetCode, resetPasswordWithCode } from '../lib/whatsapp'
 import { useAuth } from '../store/auth'
 
@@ -20,10 +20,10 @@ function CodeForm({ initialId }: { initialId: string }) {
   const [loading, setLoading] = useState(false)
   const [resending, setResending] = useState(false)
 
-  const validId = () => isEmail(id) || !!normalizePhone(id)
+  const validId = () => isEmail(id)
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(''); setInfo('')
-    if (!validId()) return setErr('Saisissez l’e-mail ou le numéro de votre compte.')
+    if (!validId()) return setErr('Saisissez l’adresse e-mail de votre compte.')
     if (!/^\d{6}$/.test(code)) return setErr('Le code reçu sur WhatsApp contient 6 chiffres.')
     if (!passwordRules.every((r) => r.test(pw))) return setErr('8 caractères minimum, avec une lettre et un chiffre.')
     if (pw !== pw2) return setErr('Les deux mots de passe ne correspondent pas.')
@@ -37,7 +37,7 @@ function CodeForm({ initialId }: { initialId: string }) {
   }
   const resend = async () => {
     setErr(''); setInfo('')
-    if (!validId()) return setErr('Saisissez d’abord l’e-mail ou le numéro de votre compte.')
+    if (!validId()) return setErr('Saisissez d’abord l’adresse e-mail de votre compte.')
     setResending(true); const r = await requestResetCode(id); setResending(false)
     if (r.ok) setInfo('Nouvelle demande envoyée. Le code arrive sur votre WhatsApp en quelques minutes (8 h – 20 h).'); else setErr(r.error)
   }
@@ -50,7 +50,7 @@ function CodeForm({ initialId }: { initialId: string }) {
       </div>
       {err && <FormAlert>{err}</FormAlert>}
       {info && <FormAlert tone="success">{info}</FormAlert>}
-      <TextField id="rc-id" label="E-mail ou numéro du compte" icon={<User size={17} />} value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" placeholder="vous@exemple.ci ou 07 08 09 10 11" />
+      <TextField id="rc-id" label="Adresse e-mail du compte" type="email" icon={<User size={17} />} value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" placeholder="vous@exemple.ci" />
       <TextField id="rc-code" label="Code WhatsApp" icon={<KeyRound size={17} />} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
         inputMode="numeric" autoComplete="one-time-code" placeholder="••••••" className="tracking-[0.5em] tabular-nums" />
       <div><PasswordField id="rc-1" label="Nouveau mot de passe" value={pw} onChange={setPw} autoComplete="new-password" /><PasswordMeter password={pw} /></div>

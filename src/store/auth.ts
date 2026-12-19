@@ -115,6 +115,8 @@ export const useAuth = create<AuthState>()((set, get) => ({
       if (!isEmail(identifier)) return { ok: false, error: 'Adresse e-mail invalide.' }
       email = identifier.trim().toLowerCase()
     } else {
+      // Inscription par numéro désactivée : l'e-mail est obligatoire (mot de passe oublié automatique)
+      if (method === 'phone') return { ok: false, error: 'L’inscription se fait avec une adresse e-mail.' }
       phone = normalizePhone(identifier)
       if (!phone) return { ok: false, error: 'Numéro invalide. Exemple : 07 08 09 10 11' }
       // (Sécurité) Plus de vérification publique « ce numéro existe-t-il ? » : elle permettait à n'importe qui

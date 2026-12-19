@@ -179,7 +179,7 @@ export default function Floating({ raised = false, bottomNav = false }: { raised
                 <div className="-mt-4 space-y-2.5 rounded-t-3xl bg-white p-5">
                   {coupons.slice(0, 2).map((c) => <CouponTicket key={c.code} c={c} />)}
                   <Link to="/compte?mode=inscription" onClick={() => setGift(false)} className="mt-2 block rounded-full bg-ink py-3.5 text-sm font-bold uppercase tracking-wider text-ivory hover:bg-gold hover:text-ink">Créer mon compte</Link>
-                  <p className="text-[11px] text-ink-400">Inscription en 30 secondes avec votre e-mail ou numéro de téléphone.</p>
+                  <p className="text-[11px] text-ink-400">Inscription en 30 secondes avec votre adresse e-mail.</p>
                 </div>
               </motion.div>
             </div>
