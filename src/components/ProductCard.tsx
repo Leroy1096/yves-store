@@ -22,7 +22,7 @@ export default function ProductCard({ p, flash = false, trend = false, rank, cla
   const toggle = useWishlist((s) => s.toggle)
   const setQuick = useUI((s) => s.setQuick)
   const off = discount(p.price, p.compareAt)
-  const pct = soldPct(p.id, p.stock)
+  const pct = soldPct(p.sold, p.stock)
   const range = priceRange(p)
 
   return (
@@ -30,7 +30,7 @@ export default function ProductCard({ p, flash = false, trend = false, rank, cla
       <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-ivory-200">
         <Link to={`/produit/${p.slug}`} aria-label={p.name} className="absolute inset-0">
           <Img src={p.images[0]} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
-          <Img src={p.images[1]} alt="" className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-500 group-hover:opacity-100 max-lg:hidden" />
+          {p.images[1] && <Img src={p.images[1]} alt="" className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-500 group-hover:opacity-100 max-lg:hidden" />}
         </Link>
 
         {!rank && <div className="pointer-events-none absolute left-0 top-2 flex flex-col items-start gap-1">
@@ -71,7 +71,7 @@ export default function ProductCard({ p, flash = false, trend = false, rank, cla
         {flash ? (
           <div className="mt-1.5">
             <div className="h-1.5 overflow-hidden rounded-full bg-red-100"><div className="h-full rounded-full bg-gradient-to-r from-red-500 to-orange-400" style={{ width: `${pct}%` }} /></div>
-            <p className="mt-1 text-[10px] font-semibold text-red-600">{pct}% vendu{pct > 80 && ' · Presque épuisé'}</p>
+            <p className="mt-1 text-[10px] font-semibold text-red-600">{pct > 0 ? <>{pct}% vendu{pct > 80 && ' · Presque épuisé'}</> : p.stock > 0 && p.stock < 10 ? `Plus que ${p.stock} en stock` : 'Offre limitée'}</p>
           </div>
         ) : (
           <div className="mt-1 flex items-center gap-1 overflow-hidden whitespace-nowrap text-[11px] text-ink-400">

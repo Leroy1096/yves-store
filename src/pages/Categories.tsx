@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { Img, Page } from '../components/ui'
 import { shortCat } from '../data/nav'
-import { categories, products, subcategories, type CategoryId } from '../data/products'
+import { categories, PLACEHOLDER_IMG, products, subcategories, type CategoryId } from '../data/products'
 import { cn } from '../lib/format'
 
 type Tab = CategoryId | 'pour-vous' | 'promos'
@@ -20,7 +20,7 @@ export default function Categories() {
   const [sp, setSp] = useSearchParams()
   const initial = (tabs.find((t) => t.id === sp.get('c'))?.id ?? 'pour-vous') as Tab
   const [tab, setTab] = useState<Tab>(initial)
-  useEffect(() => { document.title = 'Catégories — YVES STORE' }, [])
+  useEffect(() => { document.title = 'Catégories — Kosmos' }, [])
   const choose = (t: Tab) => { setTab(t); setSp(t === 'pour-vous' ? {} : { c: t }, { replace: true }); window.scrollTo({ top: 0 }) }
 
   const cat = categories.find((c) => c.id === tab)
@@ -30,8 +30,8 @@ export default function Categories() {
     if (cat) return products.filter((p) => p.category === cat.id).sort((a, b) => (b.sold ?? 0) - (a.sold ?? 0))
     return [...products].sort((a, b) => (b.sold ?? 0) - (a.sold ?? 0)).slice(0, 12)
   }, [tab, cat])
-  const banner = cat?.image ?? (tab === 'promos' ? '/img/hero.webp' : '/img/cat-vetements.webp')
-  const bannerTitle = cat?.name ?? (tab === 'promos' ? 'Jusqu’à -30 % cette semaine' : 'Sélectionné pour vous')
+  const banner = cat && cat.image && cat.image !== PLACEHOLDER_IMG ? cat.image : picks[0]?.images[0]
+  const bannerTitle = cat?.name ?? (tab === 'promos' ? 'Les promos du moment' : 'Sélectionné pour vous')
   const bannerLink = cat ? `/boutique?cat=${cat.id}` : tab === 'promos' ? '/boutique?promo=1' : '/boutique'
 
   return (
@@ -49,7 +49,7 @@ export default function Categories() {
 
         <motion.div key={tab} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }} className="min-w-0 flex-1 p-3 pb-24 sm:p-0">
           <Link to={bannerLink} className="group relative block aspect-[21/9] overflow-hidden rounded-xl bg-ink sm:aspect-[4/1]">
-            <Img src={banner} alt="" className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105" />
+            {banner ? <Img src={banner} alt="" className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105" /> : <div className="h-full w-full bg-gradient-to-br from-ink via-ink-800 to-gold-dark"><img src="/logo-kosmos.png" alt="" className="absolute -right-6 top-1/2 h-[140%] -translate-y-1/2 opacity-20" /></div>}
             <div className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-black/70 to-transparent p-4 text-white sm:p-8">
               <p className="font-display text-xl font-semibold leading-tight sm:text-4xl">{bannerTitle}</p>
               <span className="mt-2 w-fit rounded-full bg-white px-3 py-1 text-[10px] font-black tracking-wider text-ink group-hover:bg-gold sm:text-xs">ACHETER</span>
@@ -74,6 +74,7 @@ export default function Categories() {
           )}
 
           <p className="mb-3 mt-6 text-sm font-bold">{tab === 'promos' ? 'Toutes les promos' : 'Les plus vendus'}</p>
+          {!picks.length && <p className="rounded-xl bg-white p-6 text-center text-sm text-ink-500 ring-1 ring-ink/5">Aucun article ici pour l’instant. Nos articles arrivent bientôt ✨</p>}
           <div className="grid grid-cols-2 gap-x-2.5 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
             {picks.map((p) => <ProductCard key={p.id} p={p} />)}
           </div>

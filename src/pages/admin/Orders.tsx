@@ -146,7 +146,7 @@ export default function Orders({ onChange }: { onChange?: () => void }) {
       (!s || o.id.toLowerCase().includes(s) || customerName(o).toLowerCase().includes(s) || (digits.length >= 4 && (o.customer?.phone ?? '').replace(/\D/g, '').includes(digits))))
   }, [orders, q, filter, client])
 
-  const exportCsv = () => downloadCsv(`commandes-yves-store-${new Date().toISOString().slice(0, 10)}.csv`, [
+  const exportCsv = () => downloadCsv(`commandes-kosmos-${new Date().toISOString().slice(0, 10)}.csv`, [
     ['N°', 'Date', 'Client', 'Téléphone', 'Ville', 'Commune', 'Livraison', 'Paiement', 'Articles', 'Sous-total', 'Réduction', 'Frais livraison', 'Total', 'Statut'],
     ...list.map((o) => [o.id, new Date(o.created_at).toLocaleString('fr-FR'), customerName(o), o.customer?.phone, o.address?.city, o.address?.commune, SHIPPING[o.shipping as ShippingId]?.label ?? o.shipping, o.payment,
       o.lines.map((l) => `${l.qty}x ${l.name}`).join(' | '), o.subtotal, o.discount, o.shipping_cost, o.total, ORDER_STATUS[o.status]?.label]),

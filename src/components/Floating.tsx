@@ -11,7 +11,7 @@ import { Social } from './ui'
 
 export const coupons = [
   { code: 'BIENVENUE', value: '-5 000 F', cond: 'dès 30 000 FCFA d’achat', tag: 'Nouveaux clients' },
-  { code: 'YVES10', value: '-10 %', cond: 'sur toute la commande', tag: 'Tout le monde' },
+  { code: 'KOSMOS10', value: '-10 %', cond: 'sur toute la commande', tag: 'Tout le monde' },
   { code: 'LIVRAISON', value: 'Offerte', cond: 'livraison dès 50 000 FCFA', tag: 'Automatique', auto: true },
 ]
 
@@ -72,12 +72,12 @@ function WhatsAppMenu() {
         {open && (
           <>
             <button aria-label="Fermer" className="fixed inset-0 z-0 cursor-default" onClick={() => setOpen(false)} />
-            <motion.div role="dialog" aria-label="Écrire à YVES STORE sur WhatsApp" data-testid="wa-menu"
+            <motion.div role="dialog" aria-label="Écrire à Kosmos sur WhatsApp" data-testid="wa-menu"
               initial={{ opacity: 0, y: 12, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.96 }} transition={{ duration: 0.18 }}
               className="absolute bottom-14 right-0 z-10 w-[min(320px,calc(100vw-24px))] origin-bottom-right overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-ink/10">
               <div className="flex items-center gap-3 bg-[#075E54] px-4 py-3 text-white">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-white/15"><Social.WhatsApp size={18} /></span>
-                <div className="min-w-0 flex-1"><p className="text-sm font-bold">YVES STORE</p><p className="truncate text-[11px] text-white/75">Choisissez votre demande · {PHONE_DISPLAY}</p></div>
+                <div className="min-w-0 flex-1"><p className="text-sm font-bold">Kosmos</p><p className="truncate text-[11px] text-white/75">Choisissez votre demande · {PHONE_DISPLAY}</p></div>
                 <button onClick={() => setOpen(false)} aria-label="Fermer" className="p-1 text-white/70 hover:text-white"><X size={16} /></button>
               </div>
               <div className="max-h-[60vh] overflow-y-auto p-2">
@@ -95,7 +95,7 @@ function WhatsAppMenu() {
           </>
         )}
       </AnimatePresence>
-      <button onClick={() => setOpen((v) => !v)} aria-label="Écrire à YVES STORE sur WhatsApp" aria-expanded={open} title="Écrivez-nous sur WhatsApp" data-testid="wa-fab"
+      <button onClick={() => setOpen((v) => !v)} aria-label="Écrire à Kosmos sur WhatsApp" aria-expanded={open} title="Écrivez-nous sur WhatsApp" data-testid="wa-fab"
         className="relative z-10 grid h-12 w-12 place-items-center rounded-full bg-[#25D366] text-white shadow-xl shadow-black/15 transition hover:scale-110">
         {open ? <X size={22} /> : <Social.WhatsApp size={24} />}
       </button>

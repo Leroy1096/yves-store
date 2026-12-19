@@ -116,14 +116,14 @@ export function resetMessage(name: string | null, code: string) {
   return [
     hello(name),
     '',
-    `Votre code YVES STORE pour réinitialiser votre mot de passe : *${code}*`,
+    `Votre code Kosmos pour réinitialiser votre mot de passe : *${code}*`,
     '',
     '⏱️ Valable 30 minutes.',
     '👉 Sur le site : Connexion › Mot de passe oublié › « J’ai reçu mon code ».',
     '',
     '🔒 Ne partagez jamais ce code. Si vous n’avez rien demandé, ignorez ce message.',
     '',
-    'YVES STORE ❤️',
+    'Kosmos ❤️',
   ].join('\n')
 }
 
@@ -147,7 +147,7 @@ export function orderMessage(r: WaRequest, statusOverride?: string) {
       '', lb, total, '',
       STATUS_NEXT[st] ?? '', '',
       'Une question ? Répondez simplement à ce message.',
-      'YVES STORE ❤️',
+      'Kosmos ❤️',
     ].filter((x, i, a) => !(x === '' && a[i - 1] === '')).join('\n').trim()
   }
   if (r.payload.motif === 'aide') {
@@ -163,7 +163,7 @@ export function orderMessage(r: WaRequest, statusOverride?: string) {
       '4️⃣ Autre question',
       '',
       'ℹ️ L’annulation est possible pendant 24 h après la commande.',
-      'YVES STORE ❤️',
+      'Kosmos ❤️',
     ].filter((x, i, a) => !(x === '' && a[i - 1] === '')).join('\n').trim()
   }
   return [
@@ -172,9 +172,9 @@ export function orderMessage(r: WaRequest, statusOverride?: string) {
     r.payload.cancel_reason ? `Raison : ${r.payload.cancel_reason}` : '',
     total, '',
     '💳 Si vous aviez payé par Mobile Money ou carte, le remboursement est effectué sous 48 h.',
-    'Nous espérons vous revoir très vite sur YVES STORE.',
+    'Nous espérons vous revoir très vite sur Kosmos.',
     '',
-    'YVES STORE ❤️',
+    'Kosmos ❤️',
   ].filter((x, i, a) => !(x === '' && a[i - 1] === '')).join('\n').trim()
 }
 

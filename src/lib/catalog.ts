@@ -4,7 +4,7 @@
  * (`catalog_products`, `catalog_categories`) et s'appliquent au catalogue statique.
  */
 import { create } from 'zustand'
-import { categories, products, type Category, type PriceOption, type Product } from '../data/products'
+import { categories, PLACEHOLDER_IMG, products, type Category, type PriceOption, type Product } from '../data/products'
 import { shortCat } from '../data/nav'
 import { supabase, supabaseReady } from './supabase'
 
@@ -45,7 +45,7 @@ const KEY = 'yves-catalog-v2'
 export const useCatalogVersion = create<{ v: number }>(() => ({ v: 0 }))
 
 /** Image neutre si un produit n’a pas encore de photo */
-export const PLACEHOLDER_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#EFE8DC"/><text x="150" y="215" font-family="Georgia,serif" font-size="34" fill="#B8893B" text-anchor="middle">YVES</text></svg>')
+export { PLACEHOLDER_IMG }
 
 function customProduct(r: CatalogRow): Product {
   const desc = (r.description ?? '').trim()

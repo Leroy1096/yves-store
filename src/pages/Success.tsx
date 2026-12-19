@@ -60,7 +60,7 @@ export default function Success() {
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
           <p className="eyebrow mt-8">Commande {order.id}</p>
           <h1 className="h-display mt-3 text-5xl sm:text-6xl">{cancelled ? 'Commande annulée' : `Merci, ${order.customer.firstName} !`}</h1>
-          <p className="mx-auto mt-4 max-w-md text-ink-500">{cancelled ? 'Votre annulation a bien été prise en compte. Nous espérons vous revoir très vite !' : <>Votre commande est confirmée. Un conseiller YVES STORE vous appellera au <b className="text-ink">{order.customer.phone}</b> pour organiser la livraison.</>}</p>
+          <p className="mx-auto mt-4 max-w-md text-ink-500">{cancelled ? 'Votre annulation a bien été prise en compte. Nous espérons vous revoir très vite !' : <>Votre commande est confirmée. Un conseiller Kosmos vous appellera au <b className="text-ink">{order.customer.phone}</b> pour organiser la livraison.</>}</p>
         </motion.div>
         <div className="mx-auto mt-8 max-w-2xl text-left">
           <CancelOrder orderId={order.id} status={order.status} createdAt={order.createdAt} cancelledAt={order.cancelledAt} cancelReason={order.cancelReason} onCancel={doCancel} waPhone={order.customer.phone} waInfo={waInfo} />

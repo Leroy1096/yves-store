@@ -53,7 +53,7 @@ export default function AdminProfile() {
         <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-gold-light to-gold-dark font-display text-2xl font-semibold text-ink">{initials(profile?.first_name, profile?.last_name)}</span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-2xl font-semibold">{[profile?.first_name, profile?.last_name].filter(Boolean).join(' ') || 'Gérant'}</p>
-          <p className="flex items-center gap-2 text-sm text-ivory/60"><ShieldCheck size={14} className="text-gold-light" /> Gérant YVES STORE · {user?.email}</p>
+          <p className="flex items-center gap-2 text-sm text-ivory/60"><ShieldCheck size={14} className="text-gold-light" /> Gérant Kosmos · {user?.email}</p>
           {profile?.contact_phone && <p className="text-sm text-ivory/60">WhatsApp : {formatPhone(profile.contact_phone)}</p>}
         </div>
       </Card>

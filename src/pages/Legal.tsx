@@ -3,7 +3,7 @@ import { PHONE_DISPLAY, WA_CLIENT_LINK } from '../lib/contact'
 
 /** Pages légales : Conditions générales de vente + Politique de confidentialité.
  *  Les règles décrites ici sont celles réellement appliquées par le site (frais de port,
- *  annulation 24 h, retours 7 jours, données collectées, sous-traitants). */
+ *  annulation 24 h, pas de retour sauf article défectueux, données collectées, sous-traitants). */
 const CONTACT_EMAIL = 'yvesstore1@gmail.com'
 const UPDATED = '14 novembre 2026'
 
@@ -33,9 +33,9 @@ const S = ({ id, t, children }: { id?: string; t: string; children: React.ReactN
 export function Conditions() {
   return (
     <Shell title="Conditions générales de vente" other={{ to: '/confidentialite', label: 'Politique de confidentialité' }}
-      intro="Les présentes conditions s’appliquent à toute commande passée sur le site ou l’application YVES STORE. En validant une commande, vous les acceptez.">
+      intro="Les présentes conditions s’appliquent à toute commande passée sur le site ou l’application Kosmos. En validant une commande, vous les acceptez.">
       <S t="1. Le vendeur">
-        <p><b>YVES STORE</b>, boutique de mode, bijoux, chaussures, accessoires de téléphone et produits capillaires, basée en Côte d’Ivoire (Agboville et Abidjan).</p>
+        <p><b>Kosmos</b>, boutique de mode, bijoux, chaussures, accessoires de téléphone et produits capillaires, basée en Côte d’Ivoire (Agboville et Abidjan).</p>
         <p>Contact : WhatsApp / téléphone <b>{PHONE_DISPLAY}</b> — e-mail <b>{CONTACT_EMAIL}</b>. Les informations légales de l’entreprise sont communiquées sur simple demande.</p>
       </S>
       <S t="2. Compte client">
@@ -46,11 +46,11 @@ export function Conditions() {
         <p>Les frais de livraison s’ajoutent au prix des articles (voir article 6). Les codes promo s’appliquent selon leurs conditions affichées.</p>
       </S>
       <S id="paiement" t="4. Commande et paiement">
-        <p>La commande est enregistrée dès sa validation ; vous recevez un numéro de commande (YS-…). Moyens de paiement acceptés : <b>paiement à la livraison</b> (espèces) et <b>Mobile Money</b> (Wave, Orange Money, MTN, Moov).</p>
+        <p>La commande est enregistrée dès sa validation ; vous recevez un numéro de commande (KS-…). Moyens de paiement acceptés : <b>paiement à la livraison</b> (espèces) et <b>Mobile Money</b> (Wave, Orange Money, MTN, Moov).</p>
         <p>Les paiements Mobile Money sont vérifiés par notre équipe avant l’expédition. Nous ne stockons jamais vos codes secrets Mobile Money ni vos données bancaires.</p>
       </S>
       <S t="5. Annulation">
-        <p>Vous pouvez annuler une commande depuis « Mon compte » <b>dans les 24 heures</b> suivant la commande, tant qu’elle n’a pas été expédiée. Une commande <b>expédiée ou livrée ne peut plus être annulée</b> : utilisez alors le droit de retour (article 7).</p>
+        <p>Vous pouvez annuler une commande depuis « Mon compte » <b>dans les 24 heures</b> suivant la commande, tant qu’elle n’a pas été expédiée. Une commande <b>expédiée ou livrée ne peut plus être annulée</b> : seuls un article défectueux ou une erreur de notre part donnent lieu à un échange ou à un remboursement (article 7).</p>
         <p>En cas d’annulation d’une commande déjà payée par Mobile Money, le remboursement est effectué sous 48 heures.</p>
       </S>
       <S id="livraison" t="6. Livraison">
@@ -62,12 +62,12 @@ export function Conditions() {
         </ul>
         <p>Les délais sont indicatifs. Nous vous contactons sur WhatsApp pour convenir du rendez-vous de livraison. Vérifiez votre colis à la réception.</p>
       </S>
-      <S id="retours" t="7. Retours et échanges">
-        <p>Vous disposez de <b>7 jours après réception</b> pour retourner ou échanger un article, dans son état d’origine, non porté, avec son emballage.</p>
-        <p>Contactez-nous sur WhatsApp avec votre numéro de commande pour organiser le retour. Le remboursement ou l’échange est effectué après vérification de l’article.</p>
+      <S id="retours" t="7. Pas de retour, sauf article défectueux">
+        <p>Les articles achetés <b>ne sont ni repris ni échangés</b>. Vérifiez bien la taille, la couleur et le modèle avant de valider votre commande ; en cas de doute, écrivez-nous sur WhatsApp avant d’acheter.</p>
+        <p><b>Exception :</b> si l’article reçu est <b>défectueux</b> ou si nous avons fait <b>une erreur</b> (mauvais article, mauvaise taille ou couleur), nous l’échangeons ou vous remboursons. Signalez-le-nous sur WhatsApp <b>dès la réception</b>, avec votre numéro de commande et une photo de l’article. L’échange ou le remboursement est effectué après vérification.</p>
       </S>
       <S t="8. Avis clients">
-        <p>Les clients connectés peuvent publier un avis et une note sur un article. Les avis doivent rester respectueux ; YVES STORE peut masquer un avis injurieux, hors sujet ou contenant des données personnelles. Le badge « Achat vérifié » s’affiche si vous avez commandé l’article.</p>
+        <p>Les clients connectés peuvent publier un avis et une note sur un article. Les avis doivent rester respectueux ; Kosmos peut masquer un avis injurieux, hors sujet ou contenant des données personnelles. Le badge « Achat vérifié » s’affiche si vous avez commandé l’article.</p>
       </S>
       <S t="9. Garantie et responsabilité">
         <p>Les articles bénéficient de la garantie légale contre les défauts. Les photos sont aussi fidèles que possible ; de légères différences de couleur peuvent exister selon l’écran.</p>
@@ -96,7 +96,7 @@ export function Confidentialite() {
         <p>Vos données servent uniquement à : gérer votre compte, préparer et livrer vos commandes, vous contacter au sujet d’une commande, réinitialiser votre mot de passe, et — seulement si vous l’avez accepté — vous informer de nos nouveautés. Elles ne sont <b>jamais vendues</b>.</p>
       </S>
       <S t="3. Qui y a accès">
-        <p>Seul le gérant de YVES STORE accède à vos informations de commande. Nos prestataires techniques, tenus à la confidentialité :</p>
+        <p>Seul le gérant de Kosmos accède à vos informations de commande. Nos prestataires techniques, tenus à la confidentialité :</p>
         <ul className="list-disc space-y-1 pl-5">
           <li><b>Supabase</b> — hébergement sécurisé de la base de données et des comptes ;</li>
           <li><b>Vercel</b> — hébergement du site ;</li>

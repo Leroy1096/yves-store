@@ -7,7 +7,7 @@ import { fcfa } from './format'
 import { supabase, DEMO } from './supabase'
 
 /** Adresse publique du site (liens dans les messages) */
-export const SITE_URL = ((import.meta.env.VITE_SITE_URL as string | undefined) || (!DEMO && typeof location !== 'undefined' && location.protocol.startsWith('http') ? location.origin : 'https://yvesstore.com')).replace(/\/+$/, '')
+export const SITE_URL = ((import.meta.env.VITE_SITE_URL as string | undefined) || (!DEMO && typeof location !== 'undefined' && location.protocol.startsWith('http') ? location.origin : 'https://yves-store.vercel.app')).replace(/\/+$/, '')
 
 export type NewsKind = 'produit' | 'hebdo'
 export interface NewsItem { id: string; name: string; price: number; compare_at: number | null; image: string | null; url: string; short: string | null }
@@ -36,13 +36,13 @@ export function productTitle(items: NewsItem[]) { return items.length === 1 ? `N
 /** Message WhatsApp ({prénom} est remplacé pour chaque client) */
 export function buildMessage(kind: NewsKind, items: NewsItem[]) {
   const stop = '_Pour ne plus recevoir nos nouveautés, répondez STOP._'
-  const end = ['📲 Répondez à ce message pour commander ou réserver.', 'YVES STORE ❤️', '', stop]
+  const end = ['📲 Répondez à ce message pour commander ou réserver.', 'Kosmos ❤️', '', stop]
   if (kind === 'produit' && items.length === 1) {
     const it = items[0]
     const promo = it.compare_at && it.compare_at > it.price ? ` (au lieu de ${fcfa(it.compare_at)})` : ''
-    return ['✨ *NOUVEAUTÉ chez YVES STORE* ✨', '', 'Bonjour {prénom} 👋', '', `🛍️ *${it.name}*`, `💰 ${fcfa(it.price)}${promo}`, ...(it.short ? [it.short] : []), '', `👉 Voir l’article : ${absUrl(it.url)}`, '', ...end].join('\n')
+    return ['✨ *NOUVEAUTÉ chez Kosmos* ✨', '', 'Bonjour {prénom} 👋', '', `🛍️ *${it.name}*`, `💰 ${fcfa(it.price)}${promo}`, ...(it.short ? [it.short] : []), '', `👉 Voir l’article : ${absUrl(it.url)}`, '', ...end].join('\n')
   }
-  const head = kind === 'hebdo' ? '🗓️ *Les nouveautés de la semaine chez YVES STORE* 🛍️' : '✨ *NOUVEAUTÉS chez YVES STORE* ✨'
+  const head = kind === 'hebdo' ? '🗓️ *Les nouveautés de la semaine chez Kosmos* 🛍️' : '✨ *NOUVEAUTÉS chez Kosmos* ✨'
   return [head, '', 'Bonjour {prénom} 👋', '', ...items.flatMap((it, i) => [`${i + 1}. *${it.name}* — ${fcfa(it.price)}`, `👉 ${absUrl(it.url)}`, '']), ...end].join('\n')
 }
 export const personalize = (msg: string, first?: string | null) => msg.replace(/Bonjour \{prénom\}/g, first?.trim() ? `Bonjour ${first.trim().split(/\s+/)[0]}` : 'Bonjour')

@@ -48,7 +48,7 @@ function NewsForm() {
 }
 
 /** Dernière version de l’appli Android (publiée automatiquement par GitHub Actions) */
-const APK_URL = 'https://github.com/Leroy1096/yves-store/releases/latest/download/YVES-STORE.apk'
+const APK_URL = 'https://github.com/Leroy1096/yves-store/releases/latest/download/Kosmos.apk'
 
 /** Réseaux sociaux : renseignez l’adresse de chaque page (vide = icône masquée, pas de lien mort) */
 const SOCIALS = [
@@ -62,7 +62,7 @@ export default function Footer() {
     <footer className="relative overflow-hidden bg-ink pb-[58px] text-ivory grain lg:pb-0">
       <div className="container-x relative grid gap-12 border-b border-ivory/10 py-16 lg:grid-cols-[1.3fr_1fr]">
         <div>
-          <p className="eyebrow">Les nouveautés YVES</p>
+          <p className="eyebrow">Les nouveautés Kosmos</p>
           <h3 className="h-display mt-3 text-4xl sm:text-5xl">Les nouveautés avant tout le monde.</h3>
           <p className="mt-3 max-w-md text-ivory/60">Nouveaux articles, arrivages et le résumé de la semaine — par e-mail ou sur WhatsApp.</p>
         </div>
@@ -74,9 +74,9 @@ export default function Footer() {
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/60">Parce que votre style raconte qui vous êtes. Mode, bijoux, chaussures, accessoires et soins capillaires choisis avec cœur, pour vous sublimer chaque jour.</p>
           <div className="mt-6 flex gap-3">
             {SOCIALS.filter((s) => s.url).map(({ I, url, label }) => (
-              <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="grid h-10 w-10 place-items-center rounded-full border border-ivory/15 text-ivory/80 transition hover:border-gold hover:text-gold" aria-label={`YVES STORE sur ${label}`}><I /></a>
+              <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="grid h-10 w-10 place-items-center rounded-full border border-ivory/15 text-ivory/80 transition hover:border-gold hover:text-gold" aria-label={`Kosmos sur ${label}`}><I /></a>
             ))}
-            <a href={WA_CLIENT_LINK} target="_blank" rel="noopener noreferrer" className="grid h-10 w-10 place-items-center rounded-full border border-[#25D366]/60 text-[#25D366] transition hover:bg-[#25D366] hover:text-white" aria-label="WhatsApp YVES STORE"><Social.WhatsApp /></a>
+            <a href={WA_CLIENT_LINK} target="_blank" rel="noopener noreferrer" className="grid h-10 w-10 place-items-center rounded-full border border-[#25D366]/60 text-[#25D366] transition hover:bg-[#25D366] hover:text-white" aria-label="WhatsApp Kosmos"><Social.WhatsApp /></a>
           </div>
         </div>
         <div>
@@ -88,7 +88,7 @@ export default function Footer() {
         <div>
           <p className="eyebrow mb-4">Aide</p>
           <ul className="space-y-2.5 text-sm text-ivory/70">
-            <li><Link to="/conditions#livraison" className="hover:text-gold-light">Livraison & délais</Link></li><li><Link to="/conditions#retours" className="hover:text-gold-light">Retours sous 7 jours</Link></li><li><Link to="/conditions#paiement" className="hover:text-gold-light">Paiement</Link></li><li><Link to="/favoris" className="hover:text-gold-light">Mes favoris</Link></li>{!Capacitor.isNativePlatform() && <li><a href={APK_URL} className="inline-flex items-center gap-1.5 text-gold-light hover:text-gold" data-testid="apk-download"><Smartphone size={14} />Télécharger l’appli Android</a></li>}
+            <li><Link to="/conditions#livraison" className="hover:text-gold-light">Livraison & délais</Link></li><li><Link to="/conditions#retours" className="hover:text-gold-light">Article défectueux</Link></li><li><Link to="/conditions#paiement" className="hover:text-gold-light">Paiement</Link></li><li><Link to="/favoris" className="hover:text-gold-light">Mes favoris</Link></li>{!Capacitor.isNativePlatform() && <li><a href={APK_URL} className="inline-flex items-center gap-1.5 text-gold-light hover:text-gold" data-testid="apk-download"><Smartphone size={14} />Télécharger l’appli Android</a></li>}
           </ul>
         </div>
         <div>
@@ -102,7 +102,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="container-x relative flex flex-col items-center justify-between gap-4 border-t border-ivory/10 py-6 text-xs text-ivory/50 md:flex-row">
-        <p>© {new Date().getFullYear()} YVES STORE. Tous droits réservés. · <Link to="/conditions" className="hover:text-gold-light">CGV</Link> · <Link to="/confidentialite" className="hover:text-gold-light">Confidentialité</Link></p>
+        <p>© {new Date().getFullYear()} Kosmos. Tous droits réservés. · <Link to="/conditions" className="hover:text-gold-light">CGV</Link> · <Link to="/confidentialite" className="hover:text-gold-light">Confidentialité</Link></p>
         <PaymentBadges dark />
       </div>
     </footer>

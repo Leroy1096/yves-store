@@ -144,7 +144,7 @@ function SignupForm({ onDone, switchTo, onHold }: { onDone: () => void; switchTo
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField id="su-first" label="Prénom" value={f.firstName} onChange={(e) => set('firstName', e.target.value)} error={errors.firstName} autoComplete="given-name" placeholder="Yves" />
+        <TextField id="su-first" label="Prénom" value={f.firstName} onChange={(e) => set('firstName', e.target.value)} error={errors.firstName} autoComplete="given-name" placeholder="Aya" />
         <TextField id="su-last" label="Nom" value={f.lastName} onChange={(e) => set('lastName', e.target.value)} error={errors.lastName} autoComplete="family-name" placeholder="Kouamé" />
       </div>
       <AnimatePresence mode="wait" initial={false}>
@@ -166,12 +166,12 @@ function SignupForm({ onDone, switchTo, onHold }: { onDone: () => void; switchTo
       </div>
       <div className="space-y-2.5">
         <label className="flex cursor-pointer items-start gap-3 text-sm">
-          <input type="checkbox" checked={f.terms} onChange={(e) => set('terms', e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0E0D0B]" />
+          <input type="checkbox" checked={f.terms} onChange={(e) => set('terms', e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0A1A3F]" />
           <span className={cn(errors.terms ? 'text-red-700' : 'text-ink-600')}>J’accepte les <Link to="/conditions" target="_blank" rel="noopener" className="underline hover:text-ink">conditions générales</Link> et la <Link to="/confidentialite" target="_blank" rel="noopener" className="underline hover:text-ink">politique de confidentialité</Link>.</span>
         </label>
         <label className="flex cursor-pointer items-start gap-3 text-sm text-ink-600">
-          <input type="checkbox" checked={f.newsletter} onChange={(e) => set('newsletter', e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0E0D0B]" />
-          Recevoir les nouveautés YVES STORE (e-mail / WhatsApp).
+          <input type="checkbox" checked={f.newsletter} onChange={(e) => set('newsletter', e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0A1A3F]" />
+          Recevoir les nouveautés Kosmos (e-mail / WhatsApp).
         </label>
       </div>
       <button disabled={loading} className="btn-gold w-full">{loading ? <><Loader2 size={17} className="animate-spin" /> Création du compte…</> : 'Créer mon compte'}</button>
@@ -199,7 +199,7 @@ export default function Account() {
   const [justSignedUp, setJustSignedUp] = useState(false)
   const [hold, setHold] = useState(false)
 
-  useEffect(() => { document.title = `${mode === 'inscription' ? 'Créer un compte' : 'Connexion'} — YVES STORE` }, [mode])
+  useEffect(() => { document.title = `${mode === 'inscription' ? 'Créer un compte' : 'Connexion'} — Kosmos` }, [mode])
 
   if (ready && user && !justSignedUp && !hold) {
     if (isAdmin === null) return <main className="grid min-h-screen place-items-center bg-ivory"><Loader2 className="animate-spin text-gold" size={30} /></main>
@@ -210,14 +210,15 @@ export default function Account() {
     <main className="grid min-h-screen bg-ivory lg:grid-cols-[1.05fr_1fr]">
       {/* Panneau visuel */}
       <section className="relative hidden overflow-hidden bg-ink text-ivory lg:block">
-        <motion.img src="/img/hero.webp" alt="" initial={{ scale: 1.12 }} animate={{ scale: 1.02 }} transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0 h-full w-full object-cover object-[60%_center]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
+        <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink-800 to-[#3a1d0b]" />
+        <div className="absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-gold/30 blur-3xl" />
+        <motion.img src="/logo-kosmos.png" alt="" initial={{ opacity: 0, scale: 0.9, rotate: -6 }} animate={{ opacity: 0.1, scale: 1, rotate: 0 }} transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }} className="absolute -bottom-16 -right-16 w-[70%] max-w-[560px]" />
         <div className="relative flex h-full flex-col justify-between p-12 xl:p-16">
           <Link to="/"><Logo light /></Link>
           <div>
             <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="eyebrow text-gold-light">Espace membre</motion.p>
             <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.8 }} className="h-display mt-4 max-w-lg text-6xl xl:text-7xl">
-              Bienvenue dans <em className="italic text-gold-light">la famille</em> YVES.
+              Bienvenue dans <em className="italic text-gold-light">la famille</em> Kosmos.
             </motion.h1>
             <div className="mt-10 grid max-w-xl grid-cols-2 gap-4">
               {perks.map(({ i: I, t, d }, k) => (
@@ -229,7 +230,7 @@ export default function Account() {
               ))}
             </div>
           </div>
-          <p className="text-xs text-ivory/40">© {new Date().getFullYear()} YVES STORE · Agboville & Abidjan</p>
+          <p className="text-xs text-ivory/40">© {new Date().getFullYear()} Kosmos · Agboville & Abidjan</p>
         </div>
       </section>
 
@@ -247,7 +248,7 @@ export default function Account() {
                 <motion.div key="welcome" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
                   <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 12 }} className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-gold"><Sparkles size={34} className="text-ink" /></motion.div>
                   <h2 className="h-display mt-6 text-5xl">Compte créé !</h2>
-                  <p className="mt-3 text-ink-500">Bienvenue chez YVES STORE. Votre code <b className="text-ink">BIENVENUE</b> vous offre 5 000 FCFA sur votre première commande dès 30 000 FCFA.</p>
+                  <p className="mt-3 text-ink-500">Bienvenue chez Kosmos. Votre code <b className="text-ink">BIENVENUE</b> vous offre 5 000 FCFA sur votre première commande dès 30 000 FCFA.</p>
                   <div className="mt-8 flex flex-col gap-3">
                     <button onClick={goAfterAuth} className="btn-dark">{redirect === '/mon-compte' ? 'Accéder à mon espace' : redirect.startsWith('/gerant') ? 'Accéder à l’espace gérant' : 'Continuer'}</button>
                     <Link to="/boutique" className="btn-outline">Découvrir la boutique</Link>

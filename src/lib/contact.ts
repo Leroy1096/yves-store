@@ -1,4 +1,4 @@
-// Coordonnées officielles YVES STORE — un seul endroit à modifier si le numéro change
+// Coordonnées officielles Kosmos — un seul endroit à modifier si le numéro change
 import type { CartLine } from '../store'
 import { products, getProduct } from '../data/products'
 import { optionsText, unitPrice } from './options'
@@ -10,9 +10,9 @@ export const WHATSAPP_NUMBER = '2250140810415'
 export const PHONE_DISPLAY = '+225 01 40 81 04 15'
 export const PHONE_TEL = '+2250140810415'
 
-/** Message d'accueil de la BOUTIQUE (texte fourni par YVES STORE) — à coller dans WhatsApp Business →
+/** Message d'accueil de la BOUTIQUE (texte fourni par Kosmos) — à coller dans WhatsApp Business →
  *  Outils professionnels → Message d'accueil. Il n'est plus pré-rempli côté client (voir waClientMessage). */
-export const WA_WELCOME = "👋 Bonjour et bienvenue chez YVES STORE 🛍️\n\n🛒 1. J'AI UN BESOIN :\n- Acheter un article\n- Effectuer un paiement\n- Organiser une livraison\n\n🛠️ 2. J'AI UN PROBLÈME :\n- Problème technique\n- Problème de paiement\n- Problème de livraison\n\n📩 Merci de préciser votre demande.\n\nYVES STORE ❤️"
+export const WA_WELCOME = "👋 Bonjour et bienvenue chez Kosmos 🛍️\n\n🛒 1. J'AI UN BESOIN :\n- Acheter un article\n- Effectuer un paiement\n- Organiser une livraison\n\n🛠️ 2. J'AI UN PROBLÈME :\n- Problème technique\n- Problème de paiement\n- Problème de livraison\n\n📩 Merci de préciser votre demande.\n\nKosmos ❤️"
 
 
 /** Lien WhatsApp (avec message pré-rempli facultatif) */
@@ -32,7 +32,7 @@ export const WA_TOPICS: WaTopic[] = [
 
 /** Message pré-rempli écrit au nom du client, prêt à compléter */
 export function waClientMessage(topic?: WaTopic, ctx: { name?: string; product?: string } = {}) {
-  const parts = ['👋 Bonjour YVES STORE 🛍️']
+  const parts = ['👋 Bonjour Kosmos 🛍️']
   if (ctx.name) parts.push(`Je suis ${ctx.name}, client(e) inscrit(e) sur votre site.`)
   if (topic) parts.push(`${topic.emoji} ${topic.line}`)
   if (ctx.product) parts.push(`🔎 Article consulté : ${ctx.product}`)
@@ -55,7 +55,7 @@ export function waContextMessage(pathname: string, lines: CartLine[]): string {
     const p = getProduct(decodeURIComponent(prod[1]))
     if (p) {
       const url = pageUrl(`/produit/${p.slug}`)
-      return `Bonjour YVES STORE 👋\nJe suis intéressé(e) par : ${p.name} — ${fcfa(p.price)}.\nEst-il disponible ?${url ? `\n${url}` : ''}`
+      return `Bonjour Kosmos 👋\nJe suis intéressé(e) par : ${p.name} — ${fcfa(p.price)}.\nEst-il disponible ?${url ? `\n${url}` : ''}`
     }
   }
   const inCart = lines
@@ -66,7 +66,7 @@ export function waContextMessage(pathname: string, lines: CartLine[]): string {
     const list = inCart
       .map(({ l, p }) => `• ${l.qty} × ${p.name}${[l.size, l.color, optionsText(l.options)].filter(Boolean).length ? ` (${[l.size, l.color, optionsText(l.options)].filter(Boolean).join(', ')})` : ''} — ${fcfa(l.qty * unitPrice(p, l.options))}`)
       .join('\n')
-    return `Bonjour YVES STORE 👋\nJe souhaite commander :\n${list}\nTotal articles : ${fcfa(total)}\nMerci de me confirmer la disponibilité et la livraison.`
+    return `Bonjour Kosmos 👋\nJe souhaite commander :\n${list}\nTotal articles : ${fcfa(total)}\nMerci de me confirmer la disponibilité et la livraison.`
   }
-  return 'Bonjour YVES STORE 👋 J’ai une question.'
+  return 'Bonjour Kosmos 👋 J’ai une question.'
 }

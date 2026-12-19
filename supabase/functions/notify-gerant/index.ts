@@ -1,4 +1,4 @@
-// YVES STORE — e-mails d'alerte au gérant (nouvelle commande, annulation, demande client, inscription, avis client)
+// Kosmos — e-mails d'alerte au gérant (nouvelle commande, annulation, demande client, inscription, avis client)
 // Appelée UNIQUEMENT par la base de données (triggers + pg_net) avec l'en-tête secret x-notify-secret.
 // Le corps ne contient que { kind, ref } : la fonction relit l'enregistrement elle-même (service role).
 // Envoi via Resend (RESEND_API_KEY, clé « Sending access »). Jamais de code ni de mot de passe dans les e-mails.
@@ -19,19 +19,19 @@ const KIND: Record<string, string> = { reset_password: 'Code mot de passe oubli�
 const MOTIF: Record<string, string> = { suivi: 'suivi', confirmation: 'confirmation', aide: 'demande d’aide' }
 
 const row = (k: string, v: string) => `<tr><td style="padding:6px 0;color:#77716a;font-size:13px;width:38%">${k}</td><td style="padding:6px 0;font-size:14px;font-weight:bold">${v}</td></tr>`
-const frame = (title: string, body: string, cta = 'Ouvrez l’Espace gérant pour traiter.') => `<!doctype html><html lang="fr"><body style="margin:0;background:#F7F3EC;font-family:Arial,Helvetica,sans-serif;color:#0E0D0B">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3EC;padding:28px 12px"><tr><td align="center">
+const frame = (title: string, body: string, cta = 'Ouvrez l’Espace gérant pour traiter.') => `<!doctype html><html lang="fr"><body style="margin:0;background:#F6F7FA;font-family:Arial,Helvetica,sans-serif;color:#0A1A3F">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F7FA;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden">
-<tr><td style="background:#0E0D0B;padding:20px 28px;color:#F7F3EC;font-family:Georgia,serif;font-size:22px;letter-spacing:4px">YVES <span style="color:#B8893B;font-size:11px;letter-spacing:6px">STORE · ESPACE GÉRANT</span></td></tr>
+<tr><td style="background:#0A1A3F;padding:20px 28px;color:#F6F7FA;font-family:Georgia,serif;font-size:22px;letter-spacing:4px">KOSMOS <span style="color:#EE6A10;font-size:11px;letter-spacing:4px">· ESPACE GÉRANT</span></td></tr>
 <tr><td style="padding:26px 28px"><h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:normal;font-size:24px">${title}</h1>${body}
 <p style="margin:22px 0 0;font-size:13px;color:#77716a">${cta}</p></td></tr>
-<tr><td style="padding:16px 28px;background:#F7F3EC;color:#77716a;font-size:11px">Alerte automatique YVES STORE — envoyée à ${esc(TO)}.</td></tr>
+<tr><td style="padding:16px 28px;background:#F6F7FA;color:#77716a;font-size:11px">Alerte automatique Kosmos — envoyée à ${esc(TO)}.</td></tr>
 </table></td></tr></table></body></html>`
 
 async function send(subject: string, html: string, text: string) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { Authorization: `Bearer ${RESEND}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: `YVES STORE <${FROM}>`, to: [TO], subject, html, text }),
+    body: JSON.stringify({ from: `Kosmos <${FROM}>`, to: [TO], subject, html, text }),
   })
   return r.ok ? { ok: true } : { ok: false, error: `Resend ${r.status}: ${(await r.text()).slice(0, 160)}` }
 }
@@ -47,9 +47,9 @@ Deno.serve(async (req) => {
 
   // ── Test de la chaîne complète ──
   if (body.kind === 'test') {
-    return json(await send('✅ Alertes e-mail YVES STORE activées',
+    return json(await send('✅ Alertes e-mail Kosmos activées',
       frame('Alertes activées ✅', `<p style="font-size:15px;line-height:1.6">Vous recevrez désormais un e-mail à chaque :</p><ul style="font-size:14px;line-height:1.8"><li>🛍️ nouvelle commande</li><li>❌ commande annulée</li><li>💬 demande d’un client (suivi, annulation, aide, code mot de passe)</li><li>👤 nouvelle inscription</li><li>⭐ nouvel avis client sur un article</li></ul>`, 'Aucune action nécessaire.'),
-      'Alertes e-mail YVES STORE activées : nouvelle commande, annulation, demande client, nouvelle inscription, avis client.'))
+      'Alertes e-mail Kosmos activées : nouvelle commande, annulation, demande client, nouvelle inscription, avis client.'))
   }
 
   // ── Commandes ──
@@ -68,7 +68,7 @@ ${row('Client', esc(who))}${row('Passée le', esc(when(o.created_at)))}${row('Li
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px">${items}</table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px">
 ${row('Sous-total', fcfa(o.subtotal))}${o.discount ? row('Réduction', '− ' + fcfa(o.discount)) : ''}${row('Livraison', o.shipping_cost ? fcfa(o.shipping_cost) : 'Offerte')}
-<tr><td style="padding:10px 0;font-size:15px">TOTAL</td><td style="padding:10px 0;font-size:20px;font-weight:bold;color:#8a6424">${fcfa(o.total)}</td></tr></table>
+<tr><td style="padding:10px 0;font-size:15px">TOTAL</td><td style="padding:10px 0;font-size:20px;font-weight:bold;color:#C2470A">${fcfa(o.total)}</td></tr></table>
 <p style="font-size:12px;color:#77716a">⚠️ Le paiement n’est pas vérifié automatiquement : contrôlez sur votre téléphone marchand avant d’expédier.</p>`, 'Ouvrez l’Espace gérant → Commandes pour la préparer.')
       return json(await send(`🛍️ Nouvelle commande ${o.id} — ${fcfa(o.total)} (${who})`, html,
         `Nouvelle commande ${o.id}\nClient : ${who}\n${n} article(s) — Total ${fcfa(o.total)}\n${SHIP[o.shipping] ?? o.shipping} — ${place}\nPaiement choisi : ${o.payment}\nEspace gérant → Commandes.`))
@@ -122,9 +122,9 @@ ${row('Client', esc(who))}${row('Ville', esc(p.city || 'Non renseignée'))}${row
     const list = (stats ?? []) as { rating: number }[]
     const avg = list.length ? (list.reduce((s, x) => s + x.rating, 0) / list.length).toFixed(1).replace('.', ',') : '—'
     const low = r.rating <= 2
-    const html = frame(`${low ? '⚠️' : '⭐'} Nouvel avis — ${esc(prod?.name ?? r.product_id)}`, `<p style="margin:0 0 12px;font-size:26px;color:#B8893B;letter-spacing:3px">${stars}</p>
+    const html = frame(`${low ? '⚠️' : '⭐'} Nouvel avis — ${esc(prod?.name ?? r.product_id)}`, `<p style="margin:0 0 12px;font-size:26px;color:#EE6A10;letter-spacing:3px">${stars}</p>
 ${r.title ? `<p style="margin:0 0 8px;font-size:16px;font-weight:bold">« ${esc(r.title)} »</p>` : ''}
-<p style="margin:0 0 16px;font-size:15px;line-height:1.6;background:#F7F3EC;border-radius:12px;padding:14px 16px">${esc(String(r.comment).slice(0, 1000))}</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;background:#F6F7FA;border-radius:12px;padding:14px 16px">${esc(String(r.comment).slice(0, 1000))}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row('Client', esc(who))}${row('Article', esc(prod?.name ?? r.product_id))}${row('Le', esc(when(r.created_at)))}${row('Note moyenne de l’article', `${avg} / 5 (${list.length} avis)`)}</table>
 ${low ? '<p style="font-size:13px;color:#a1352b">Avis négatif : une réponse rapide et polie rassure les autres clients.</p>' : ''}`,
       'Espace gérant → Avis clients : répondre ou masquer l’avis.')

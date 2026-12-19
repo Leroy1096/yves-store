@@ -41,7 +41,7 @@ export function demoEmailByName(q: string): string | null {
 
 const KEY = 'yves-demo-db'
 const SKEY = 'yves-demo-session'
-const DB_VERSION = 9
+const DB_VERSION = 10 // 10 : Kosmos, catalogue vide
 const BASE_CATS = categories.map((c) => ({ id: c.id, name: c.name, tagline: c.tagline }))
 // Instantané du catalogue AVANT toute modification (stock et prix d’origine)
 const SEED = products.map((p) => ({ id: p.id, name: p.name, category: p.category, price: p.price, compare_at: p.compareAt ?? null, stock: p.stock, image: p.images[0], sizes: p.sizes, colors: p.colors }))
@@ -68,7 +68,7 @@ function seed(): DB {
     return id
   }
   // Compte gérant (mot de passe fixé à la première connexion dans l’aperçu)
-  addUser(DEMO_GERANT.email, 'Yves', 'Store', { daysAgo: 60, admin: true, password: '', phone: '+2250140810415' })
+  addUser(DEMO_GERANT.email, 'Gérant', 'Kosmos', { daysAgo: 60, admin: true, password: '', phone: '+2250140810415' })
   simulateShop(db, addUser)
   return db
 }
@@ -140,7 +140,8 @@ function simulateShop(db: DB, addUser: AddUser) {
   events.sort((a, b) => b.t - a.t).forEach((e) => e.run())
 
   function move(id: string, delta: number, kind: string, note: string, ago: number, orderId: string | null = null) {
-    const c = db.catalog_products.find((x) => x.id === id)!
+    const c = db.catalog_products.find((x) => x.id === id)
+    if (!c) return // article absent (catalogue vide)
     c.stock = Math.max(0, c.stock + delta)
     db.stock_movements.push({ id: db.seq++, product_id: id, kind, qty: delta, stock_after: c.stock, note, order_id: orderId, created_by: null, created_at: iso(ago) })
   }
@@ -149,6 +150,7 @@ function simulateShop(db: DB, addUser: AddUser) {
     const d = new Date(Date.now() - ago); if (ago > 6 * H) d.setHours(hour, Math.floor(r() * 60))
     const at = Date.now() - d.getTime()
     const pool = SEED.filter((p) => u.cats.includes(p.category))
+    if (!pool.length) return // aucun article : pas de commande fictive
     const nb = 1 + Math.floor(r() * (r() < 0.3 ? 3 : 2))
     const lines: Row[] = []
     for (let i = 0; i < nb; i++) {
@@ -165,7 +167,7 @@ function simulateShop(db: DB, addUser: AddUser) {
     const days = at / D
     const cancelled = r() < 0.13 && days > 1
     const status = cancelled ? 'annulee' : days > 5 ? 'livree' : days > 2.5 ? (r() < 0.6 ? 'livree' : 'expediee') : days > 1 ? (r() < 0.5 ? 'expediee' : 'preparation') : days > 0.3 ? 'preparation' : 'confirmee'
-    const id = 'YS-' + Math.floor(d.getTime() / 1000).toString(36).toUpperCase().slice(-5) + Math.floor(r() * 1296).toString(36).toUpperCase().padStart(2, '0')
+    const id = 'KS-' + Math.floor(d.getTime() / 1000).toString(36).toUpperCase().slice(-5) + Math.floor(r() * 1296).toString(36).toUpperCase().padStart(2, '0')
     const o: Row = {
       id, user_id: uid, status,
       customer: { firstName: u.first, lastName: u.last, phone: fmtPhone(u.phone), email: u.email ?? '' },
@@ -252,18 +254,20 @@ function history(db: DB, addUser: AddUser, events: { t: number; run: () => void 
       if (!eligible.length) continue
       const u = pick(eligible)
       const pool = SEED.filter((p) => u.cats.includes(p.category))
+      if (!pool.length) continue
       const lines: Row[] = []
       const nb = 1 + Math.floor(r() * (r() < 0.3 ? 3 : 2))
       for (let k = 0; k < nb; k++) {
         const s = pick(pool); if (lines.some((l) => l.id === s.id)) continue
         lines.push({ id: s.id, name: s.name, qty: r() < 0.15 ? 2 : 1, price: s.price, image: s.image, size: s.sizes ? pick(s.sizes) : undefined, color: s.colors ? pick(s.colors).name : undefined })
       }
+      if (!lines.length) continue
       const subtotal = lines.reduce((a, l) => a + l.qty * l.price, 0)
       const shipping = r() < 0.12 ? 'retrait' : u.city === 'Abidjan' ? 'abidjan' : 'interieur'
       const shipping_cost = shipping === 'retrait' || subtotal >= 50000 ? 0 : shipping === 'abidjan' ? 2000 : 3500
       const cancelled = r() < 0.1
       const d = new Date(at)
-      const id = 'YS-' + Math.floor(at / 1000).toString(36).toUpperCase().slice(-5) + Math.floor(r() * 1296).toString(36).toUpperCase().padStart(2, '0')
+      const id = 'KS-' + Math.floor(at / 1000).toString(36).toUpperCase().slice(-5) + Math.floor(r() * 1296).toString(36).toUpperCase().padStart(2, '0')
       const o: Row = {
         id, user_id: u.id, status: cancelled ? 'annulee' : 'livree',
         customer: { firstName: u.first, lastName: u.last, phone: fmtPhone(u.phone), email: u.email },
@@ -318,7 +322,7 @@ function seedReviewsAndPrices(db: DB) {
     status: 'publie', reply: null, replied_at: null, seen_by_admin: true, verified_seed: r.verified, created_at: iso((6 + ((i * 37) % 140)) * D + (i % 9) * H), updated_at: iso(6 * D),
   }))
   // Exemples : une réponse du gérant, et deux avis récents non lus (dont un négatif)
-  const first = db.product_reviews.find((r) => r.product_id === 'p01'); if (first) Object.assign(first, { reply: 'Merci beaucoup pour votre confiance ! Toute l’équipe YVES STORE vous souhaite une belle utilisation 🙏', replied_at: iso(5 * D) })
+  const first = db.product_reviews.find((r) => r.product_id === 'p01'); if (first) Object.assign(first, { reply: 'Merci beaucoup pour votre confiance ! Toute l’équipe Kosmos vous souhaite une belle utilisation 🙏', replied_at: iso(5 * D) })
   const aya = db.profiles.find((p) => p.email === 'aya.kone@exemple.ci')
   const kouassi = db.profiles.find((p) => p !== aya && !db.admins.includes(p.id))
   if (aya) db.product_reviews.push({ id: db.seq++, product_id: 'p32', user_id: aya.id, rating: 5, title: 'Magnifique perruque', comment: 'La lace est vraiment invisible, les cheveux sont doux et ne s’emmêlent pas. Livrée en 24 h à Cocody. Je recommande la qualité Premium !', status: 'publie', reply: null, replied_at: null, seen_by_admin: false, created_at: iso(5 * H), updated_at: iso(5 * H) })
@@ -361,13 +365,13 @@ function seedNews(db: DB) {
   if (old.length) {
     const it = pick(old)
     db.announcements.push({ id: db.seq++, kind: 'produit', product_ids: old, title: `Nouveau : ${it[0].name}`, items: it, status: 'publiee', created_by: null, created_at: iso(9 * D), published_at: iso(9 * D), email_status: 'test', email_count: 0, email_error: null, wa_sent: subs,
-      message: `✨ *NOUVEAUTÉ chez YVES STORE* ✨\n\nBonjour {prénom} 👋\n\n🛍️ *${it[0].name}*\n💰 ${it[0].price.toLocaleString('fr-FR')} FCFA\n\n👉 Voir l’article : https://yvesstore.com${it[0].url}\n\n📲 Répondez à ce message pour commander ou réserver.\nYVES STORE ❤️\n\n_Pour ne plus recevoir nos nouveautés, répondez STOP._` })
+      message: `✨ *NOUVEAUTÉ chez Kosmos* ✨\n\nBonjour {prénom} 👋\n\n🛍️ *${it[0].name}*\n💰 ${it[0].price.toLocaleString('fr-FR')} FCFA\n\n👉 Voir l’article : https://yves-store.vercel.app${it[0].url}\n\n📲 Répondez à ce message pour commander ou réserver.\nKosmos ❤️\n\n_Pour ne plus recevoir nos nouveautés, répondez STOP._` })
   }
   if (week.length) {
     const it = pick(week); const monday = new Date(); monday.setHours(9, 0, 0, 0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
     const f = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
     db.announcements.push({ id: db.seq++, kind: 'hebdo', product_ids: week, title: `Les nouveautés de la semaine (${f(new Date(monday.getTime() - 7 * D))} – ${f(monday)})`, items: it, status: 'brouillon', created_by: null, created_at: monday.toISOString(), published_at: null, email_status: 'a_envoyer', email_count: 0, email_error: null, wa_sent: [],
-      message: ['🗓️ *Les nouveautés de la semaine chez YVES STORE* 🛍️', '', 'Bonjour {prénom} 👋', '', ...it.flatMap((x, i) => [`${i + 1}. *${x.name}* — ${x.price.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA`, `👉 https://yvesstore.com${x.url}`, '']), '📲 Répondez à ce message pour commander ou réserver.', 'YVES STORE ❤️', '', '_Pour ne plus recevoir nos nouveautés, répondez STOP._'].join('\n') })
+      message: ['🗓️ *Les nouveautés de la semaine chez Kosmos* 🛍️', '', 'Bonjour {prénom} 👋', '', ...it.flatMap((x, i) => [`${i + 1}. *${x.name}* — ${x.price.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA`, `👉 https://yves-store.vercel.app${x.url}`, '']), '📲 Répondez à ce message pour commander ou réserver.', 'Kosmos ❤️', '', '_Pour ne plus recevoir nos nouveautés, répondez STOP._'].join('\n') })
   }
 }
 function newsAudience(db: DB) {
@@ -458,7 +462,7 @@ class Query {
       if (!lines.length) return fail('EMPTY_CART')
       for (const [id, q] of need) { const c = db.catalog_products.find((x) => x.id === id)!; if (c.stock < q) return fail(`OUT_OF_STOCK|${c.name}|${c.stock}`) }
       const code = String(o.promo_code ?? '').trim().toUpperCase()
-      const disc = code === 'YVES10' ? Math.round(sub * 0.1) : code === 'BIENVENUE' && sub >= 30000 ? 5000 : 0
+      const disc = code === 'KOSMOS10' ? Math.round(sub * 0.1) : code === 'BIENVENUE' && sub >= 30000 ? 5000 : 0
       const ship = o.shipping === 'retrait' || sub - disc >= 50000 ? 0 : o.shipping === 'abidjan' ? 2000 : 3500
       Object.assign(o, { lines, subtotal: sub, discount: disc, shipping_cost: ship, total: Math.max(0, sub - disc + ship), promo_code: disc ? code : null })
       db.orders.push(o)

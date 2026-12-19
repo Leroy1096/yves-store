@@ -1,4 +1,4 @@
-// YVES STORE — mot de passe oublié par e-mail (envoi automatique) + rapport au gérant
+// Kosmos — mot de passe oublié par e-mail (envoi automatique) + rapport au gérant
 // Actions :
 //   { action: 'request', email, redirect_to }  → public : envoie un lien sécurisé (Supabase recovery) par e-mail
 //   { action: 'done' } + jeton de la session de récupération → journalise la réussite et prévient le gérant
@@ -25,14 +25,14 @@ async function sendMail(to: string, toName: string, subject: string, html: strin
     if (BREVO) {
       const r = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST', headers: { 'api-key': BREVO, 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ sender: { name: 'YVES STORE', email: SENDER }, to: [{ email: to, name: toName || to }], subject, htmlContent: html, textContent: text }),
+        body: JSON.stringify({ sender: { name: 'Kosmos', email: SENDER }, to: [{ email: to, name: toName || to }], subject, htmlContent: html, textContent: text }),
       })
       return r.ok ? { ok: true } : { ok: false, error: `Brevo ${r.status}: ${(await r.text()).slice(0, 120)}` }
     }
     if (RESEND) {
       const r = await fetch('https://api.resend.com/emails', {
         method: 'POST', headers: { Authorization: `Bearer ${RESEND}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: `YVES STORE <${SENDER}>`, to: [to], subject, html, text }),
+        body: JSON.stringify({ from: `Kosmos <${SENDER}>`, to: [to], subject, html, text }),
       })
       return r.ok ? { ok: true } : { ok: false, error: `Resend ${r.status}: ${(await r.text()).slice(0, 120)}` }
     }
@@ -40,12 +40,12 @@ async function sendMail(to: string, toName: string, subject: string, html: strin
   } catch (e) { return { ok: false, error: String((e as Error)?.message ?? e).slice(0, 120) } }
 }
 
-const frame = (title: string, body: string) => `<!doctype html><html lang="fr"><body style="margin:0;background:#F7F3EC;font-family:Arial,Helvetica,sans-serif;color:#0E0D0B">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3EC;padding:32px 12px"><tr><td align="center">
+const frame = (title: string, body: string) => `<!doctype html><html lang="fr"><body style="margin:0;background:#F6F7FA;font-family:Arial,Helvetica,sans-serif;color:#0A1A3F">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F7FA;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:20px;overflow:hidden">
-<tr><td style="background:#0E0D0B;padding:22px 28px;color:#F7F3EC;font-family:Georgia,serif;font-size:24px;letter-spacing:4px">YVES <span style="color:#B8893B;font-size:12px;letter-spacing:6px">STORE</span></td></tr>
+<tr><td style="background:#0A1A3F;padding:22px 28px;color:#F6F7FA;font-family:Georgia,serif;font-size:24px;letter-spacing:4px">KOSMOS</td></tr>
 <tr><td style="padding:28px"><h1 style="margin:0 0 14px;font-family:Georgia,serif;font-weight:normal;font-size:24px">${title}</h1>${body}</td></tr>
-<tr><td style="padding:18px 28px;background:#F7F3EC;color:#77716a;font-size:12px">YVES STORE · Abidjan & Agboville · Côte d'Ivoire</td></tr>
+<tr><td style="padding:18px 28px;background:#F6F7FA;color:#77716a;font-size:12px">Kosmos · Abidjan & Agboville · Côte d'Ivoire</td></tr>
 </table></td></tr></table></body></html>`
 
 async function notifyGerant(name: string | null, channel: 'email' | 'whatsapp') {
@@ -53,7 +53,7 @@ async function notifyGerant(name: string | null, channel: 'email' | 'whatsapp') 
   const when = new Date().toLocaleString('fr-FR', { timeZone: 'Africa/Abidjan', dateStyle: 'short', timeStyle: 'short' })
   const who = name || 'Un client'
   const via = channel === 'email' ? 'le lien reçu par e-mail' : 'le code WhatsApp'
-  await sendMail(NOTIFY, 'Gérant YVES STORE', `🔑 Mot de passe réinitialisé — ${who}`,
+  await sendMail(NOTIFY, 'Gérant Kosmos', `🔑 Mot de passe réinitialisé — ${who}`,
     frame('Mot de passe réinitialisé', `<p style="font-size:15px;line-height:1.6"><b>${esc(who)}</b> a choisi un nouveau mot de passe avec ${via}, le <b>${esc(when)}</b>.</p><p style="font-size:13px;color:#77716a;line-height:1.6">Aucune action n'est nécessaire. Si ce client vous contacte en disant qu'il n'a rien demandé, bloquez son compte dans « Clients inscrits » puis appelez-le.</p><p style="font-size:13px;color:#77716a">Le journal complet est disponible dans l'Assistant IA : « rapport mots de passe ».</p>`),
     `${who} a réinitialisé son mot de passe avec ${via} le ${when}. Journal complet : Assistant IA → « rapport mots de passe ».`)
 }
@@ -111,11 +111,11 @@ Deno.serve(async (req) => {
     return json({ ok: false, error: 'Envoi impossible pour le moment. Demandez un code sur WhatsApp.' }, 500)
   }
   const first = (name ?? '').split(' ')[0]
-  const sent = await sendMail(email, first, 'Réinitialisez votre mot de passe YVES STORE',
-    frame('Nouveau mot de passe', `<p style="font-size:15px;line-height:1.6">Bonjour${first ? ` ${esc(first)}` : ''},</p><p style="font-size:15px;line-height:1.6">Vous avez demandé à réinitialiser le mot de passe de votre compte YVES STORE. Cliquez sur le bouton ci-dessous pour en choisir un nouveau :</p>
-<p style="text-align:center;margin:26px 0"><a href="${esc(url)}" style="display:inline-block;background:#0E0D0B;color:#F7F3EC;text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:bold;font-size:13px;letter-spacing:1px">CHOISIR UN NOUVEAU MOT DE PASSE</a></p>
+  const sent = await sendMail(email, first, 'Réinitialisez votre mot de passe Kosmos',
+    frame('Nouveau mot de passe', `<p style="font-size:15px;line-height:1.6">Bonjour${first ? ` ${esc(first)}` : ''},</p><p style="font-size:15px;line-height:1.6">Vous avez demandé à réinitialiser le mot de passe de votre compte Kosmos. Cliquez sur le bouton ci-dessous pour en choisir un nouveau :</p>
+<p style="text-align:center;margin:26px 0"><a href="${esc(url)}" style="display:inline-block;background:#0A1A3F;color:#F6F7FA;text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:bold;font-size:13px;letter-spacing:1px">CHOISIR UN NOUVEAU MOT DE PASSE</a></p>
 <p style="font-size:13px;color:#77716a;line-height:1.6">Ce lien est valable <b>1 heure</b> et ne fonctionne qu'une fois. Si vous n'avez rien demandé, ignorez cet e-mail : votre mot de passe actuel reste valable.</p><p style="font-size:13px;color:#77716a">Besoin d'aide ? WhatsApp : +225 01 40 81 04 15</p>`),
-    `Bonjour${first ? ` ${first}` : ''},\n\nPour choisir un nouveau mot de passe YVES STORE, ouvrez ce lien (valable 1 heure, une seule fois) :\n${url}\n\nSi vous n'avez rien demandé, ignorez cet e-mail.\nAide WhatsApp : +225 01 40 81 04 15`)
+    `Bonjour${first ? ` ${first}` : ''},\n\nPour choisir un nouveau mot de passe Kosmos, ouvrez ce lien (valable 1 heure, une seule fois) :\n${url}\n\nSi vous n'avez rien demandé, ignorez cet e-mail.\nAide WhatsApp : +225 01 40 81 04 15`)
   if (!sent.ok) {
     await log(uid, name, 'echec', `E-mail non envoyé : ${sent.error}`)
     return json({ ok: false, error: 'Envoi impossible pour le moment. Demandez un code sur WhatsApp.' }, 502)

@@ -11,11 +11,12 @@ export const SHIPPING = {
 export type ShippingId = keyof typeof SHIPPING
 
 export const PROMOS: Record<string, { label: string; apply: (subtotal: number) => number }> = {
-  YVES10: { label: '-10 % sur la commande', apply: (s) => Math.round(s * 0.1) },
+  KOSMOS10: { label: '-10 % sur la commande', apply: (s) => Math.round(s * 0.1) },
   BIENVENUE: { label: '-5 000 FCFA dès 30 000 FCFA', apply: (s) => (s >= 30000 ? 5000 : 0) },
 }
 
 /** 1234 → « 1,2k+ » (style marketplace) */
 export const soldLabel = (n = 0) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.', ',').replace(',0', '')}k+` : n >= 100 ? `${Math.floor(n / 100) * 100}+` : `${n}`)
 /** Pourcentage « vendu » pour la jauge vente flash (stable par produit) */
-export const soldPct = (id: string, stock: number) => Math.min(94, 52 + ((id.charCodeAt(1) * 7 + id.charCodeAt(2) * 13) % 38) + (stock < 15 ? 8 : 0))
+/** Part réellement vendue (ventes / (ventes + stock restant)) — 0 si aucune vente */
+export const soldPct = (sold: number | undefined, stock: number) => (sold && sold > 0 ? Math.min(99, Math.round((sold / (sold + Math.max(0, stock))) * 100)) : 0)

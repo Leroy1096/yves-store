@@ -113,7 +113,7 @@ export default function CancelOrder({ orderId, status, createdAt, cancelledAt, c
             <p className="font-semibold text-ink-700">{state === 'shipped' ? 'Commande déjà expédiée — annulation impossible' : 'Annulation impossible : le délai de 24 h est dépassé'}</p>
             <p className="mt-0.5 text-xs text-ink-500">
               {state === 'expired' && <>Le délai a pris fin le {deadlineLabel(createdAt)}. </>}
-              Un souci ? Vous pourrez retourner l’article sous 7 jours après réception. {help('Recevoir de l’aide sur mon WhatsApp')}
+              Article défectueux ou erreur de notre part ? Signalez-le dès la réception : échange ou remboursement. {help('Recevoir de l’aide sur mon WhatsApp')}
             </p>
           </div>
         </div>
@@ -138,7 +138,7 @@ export default function CancelOrder({ orderId, status, createdAt, cancelledAt, c
                 <div className="mt-2 space-y-1.5">
                   {CANCEL_REASONS.map((r) => (
                     <label key={r} className={cn('flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition', reason === r ? 'border-ink bg-ivory-100' : 'border-ink/10 hover:border-ink/30')}>
-                      <input type="radio" name="cancel-reason" checked={reason === r} onChange={() => { setReason(r); setErr('') }} className="accent-[#0E0D0B]" />
+                      <input type="radio" name="cancel-reason" checked={reason === r} onChange={() => { setReason(r); setErr('') }} className="accent-[#0A1A3F]" />
                       {r}
                     </label>
                   ))}

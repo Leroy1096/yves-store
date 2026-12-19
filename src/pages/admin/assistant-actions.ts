@@ -38,7 +38,7 @@ export interface Op {
   id: string
   type: ActionType
   auto: boolean
-  /** Description lisible (« Valider la commande YS-123 de Aya K. — 34 500 FCFA ») */
+  /** Description lisible (« Valider la commande KS-123 de Aya K. — 34 500 FCFA ») */
   label: string
   status: OpStatus
   result?: string
@@ -74,7 +74,7 @@ export function extractActions(text: string): { text: string; actions: AiAction[
 function findOrder(ref: string | undefined, d: ActionCtx) {
   if (!ref) return null
   const k = norm(ref).replace(/\s/g, '')
-  return d.orders.find((o) => norm(o.id).replace(/\s/g, '') === k) ?? d.orders.find((o) => norm(o.id).endsWith(k.replace(/^ys-?/, ''))) ?? null
+  return d.orders.find((o) => norm(o.id).replace(/\s/g, '') === k) ?? d.orders.find((o) => norm(o.id).endsWith(k.replace(/^[yk]s-?/, ''))) ?? null
 }
 export function findProductByName(name: string | undefined, catalog: CatalogRow[]): { c?: CatalogRow; error?: string } {
   if (!name) return { error: 'article non précisé' }
@@ -251,8 +251,8 @@ export async function runOp(op: Op): Promise<Op> {
 // ───────────── Commandes reconnues sans IA (moteur intégré / aperçu) ─────────────
 export function parseCommand(question: string, d: ActionCtx): AiAction[] | null {
   const q = norm(question)
-  const ids = [...q.matchAll(/ys-?[a-z0-9]{3,9}/g)].map((m) => m[0])
-  // « valide la commande YS-… », « valide toutes les nouvelles commandes »
+  const ids = [...q.matchAll(/[yk]s-?[a-z0-9]{3,9}/g)].map((m) => m[0])
+  // « valide la commande KS-… », « valide toutes les nouvelles commandes »
   if (/(^|\s)(valide|valider|validez|confirme|confirmer|traite|traiter|accepte)(\s|$)/.test(q) && /commande/.test(q)) {
     if (ids.length) return ids.map((commande) => ({ type: 'valider_commande', commande }))
     if (/(toutes|tout|les commandes|nouvelles|en attente)/.test(q)) return d.orders.filter((o) => o.status === 'confirmee').slice(0, 10).map((o) => ({ type: 'valider_commande', commande: o.id }))
@@ -264,7 +264,7 @@ export function parseCommand(question: string, d: ActionCtx): AiAction[] | null 
     const list = named.length ? named : pend
     return list.slice(0, 10).map((r) => ({ type: 'envoyer_reinitialisation', demande: `R${pend.indexOf(r) + 1}` }))
   }
-  // « passe la commande YS-… en expédiée / livrée / annulée »
+  // « passe la commande KS-… en expédiée / livrée / annulée »
   if (ids.length && /(expedi|livr|annul|preparation)/.test(q)) {
     const statut = /expedi/.test(q) ? 'expediee' : /livr/.test(q) ? 'livree' : /annul/.test(q) ? 'annulee' : 'preparation'
     return ids.map((commande) => ({ type: 'changer_statut_commande', commande, statut }))

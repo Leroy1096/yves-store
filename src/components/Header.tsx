@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { BadgeCheck, ChevronRight, Heart, LayoutGrid, LogOut, Package, RotateCcw, ShoppingBag, Ticket, Truck, User } from 'lucide-react'
+import { BadgeCheck, ChevronRight, Heart, LayoutGrid, LogOut, Package, ShoppingBag, Ticket, Truck, User } from 'lucide-react'
 import NewsBell from './NewsBell'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -14,7 +14,7 @@ import { Img, Logo } from './ui'
 
 const perks = [
   { icon: Truck, text: 'Livraison offerte dès 50 000 FCFA' },
-  { icon: RotateCcw, text: 'Retours gratuits sous 7 jours' },
+  { icon: Ticket, text: '-10 % avec le code KOSMOS10' },
   { icon: BadgeCheck, text: 'Paiement à la livraison & Mobile Money' },
 ]
 
@@ -126,7 +126,7 @@ function AccountMenu() {
             <p className="mb-3 text-sm">Bonjour <b>{profile?.first_name || 'cher client'}</b> 👋</p>
           ) : (
             <>
-              <p className="text-sm font-bold">Bienvenue chez YVES STORE</p>
+              <p className="text-sm font-bold">Bienvenue chez Kosmos</p>
               <p className="mt-1 text-xs text-ink-500">Connectez-vous pour suivre vos commandes et profiter de -5 000 FCFA.</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Link to="/compte" className="rounded-full bg-ink py-2 text-center text-xs font-bold text-ivory hover:bg-gold hover:text-ink">Connexion</Link>
@@ -169,9 +169,9 @@ export default function Header() {
   return (
     <>
       <PromoStrip />
-      <header className="sticky top-0 z-40 bg-white text-ink shadow-[0_1px_0_rgba(14,13,11,0.08)]" onMouseLeave={() => setMega(null)}>
+      <header className="sticky top-0 z-40 bg-white text-ink shadow-[0_1px_0_rgba(10,26,63,0.08)]" onMouseLeave={() => setMega(null)}>
         <div className="container-x flex h-14 items-center gap-3 sm:h-[72px] sm:gap-6 lg:gap-10">
-          <Link to="/" aria-label="YVES STORE accueil" className="shrink-0"><Logo className="-mr-4 origin-left scale-[0.8] sm:mr-0 sm:scale-100" /></Link>
+          <Link to="/" aria-label="Kosmos — accueil" className="shrink-0"><Logo compact /></Link>
           <div className="mx-auto min-w-0 max-w-2xl flex-1"><SearchBar compact={false} /></div>
           <div className="flex shrink-0 items-center sm:gap-1">
             <div className="hidden sm:block"><AccountMenu /></div>

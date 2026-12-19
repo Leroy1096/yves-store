@@ -210,7 +210,7 @@ function promo(d: AssistantData): Reply {
   const items = dm.length ? dm : d.catalog.filter((c) => c.active).sort((a, b) => b.stock - a.stock).slice(0, 3)
   const promoLines = items.map((c, i) => { const off = i === 0 ? 20 : 15; return `- **${c.name}** : ${fcfa(c.price)} → **${fcfa(Math.round((c.price * (100 - off)) / 100 / 100) * 100)}** (−${off} %)` })
   return {
-    text: `🎯 **Proposition de promotion**\n${promoLines.join('\n')}\n\n- Lancez-la un **${r.bestDay}**, votre meilleur jour, et publiez entre **${r.hours}** (heures où vos clients commandent le plus).\n${best ? `- Astuce : proposez un lot avec **${best.name}** (votre best-seller) pour faire découvrir les autres articles.\n` : ''}- Rappelez les codes existants : **YVES10** et **BIENVENUE** (nouveaux clients).\n\nPour appliquer les prix, allez dans « Produits & prix » et mettez l’ancien prix en prix barré.`,
+    text: `🎯 **Proposition de promotion**\n${promoLines.join('\n')}\n\n- Lancez-la un **${r.bestDay}**, votre meilleur jour, et publiez entre **${r.hours}** (heures où vos clients commandent le plus).\n${best ? `- Astuce : proposez un lot avec **${best.name}** (votre best-seller) pour faire découvrir les autres articles.\n` : ''}- Rappelez les codes existants : **KOSMOS10** et **BIENVENUE** (nouveaux clients).\n\nPour appliquer les prix, allez dans « Produits & prix » et mettez l’ancien prix en prix barré.`,
     actions: [go.prices], chips: ['Rédige un post pour la promo', 'Quel est le meilleur jour pour vendre ?', 'Produits qui ne se vendent pas'],
   }
 }
@@ -220,7 +220,7 @@ function socialPost(d: AssistantData, q: string): Reply {
   if (!c) return { text: 'Ajoutez d’abord des produits pour que je puisse rédiger une publication.' }
   const promoPrice = Math.round((c.price * 0.8) / 100) * 100
   return {
-    text: `✍️ **Publication prête à copier** (WhatsApp, Facebook, Instagram)\n\n✨ OFFRE SPÉCIALE YVES STORE ✨\n\n${c.name} à **${fcfa(promoPrice)}** au lieu de ~~${fcfa(c.price)}~~ (−20 %) 🔥\n\n✅ Qualité garantie\n🚚 Livraison partout en Côte d’Ivoire (offerte dès 50 000 FCFA)\n💳 Paiement à la livraison, Wave, Orange Money, MTN, Moov\n\n⏳ Stock limité : seulement ${plural(c.stock, 'pièce')} !\n👉 Commandez sur notre site ou écrivez-nous au +225 01 40 81 04 15\n\n#YvesStore #Abidjan #Agboville #ModeCI`,
+    text: `✍️ **Publication prête à copier** (WhatsApp, Facebook, Instagram)\n\n✨ OFFRE SPÉCIALE Kosmos ✨\n\n${c.name} à **${fcfa(promoPrice)}** au lieu de ~~${fcfa(c.price)}~~ (−20 %) 🔥\n\n✅ Qualité garantie\n🚚 Livraison partout en Côte d’Ivoire (offerte dès 50 000 FCFA)\n💳 Paiement à la livraison, Wave, Orange Money, MTN, Moov\n\n⏳ Stock limité : seulement ${plural(c.stock, 'pièce')} !\n👉 Commandez sur notre site ou écrivez-nous au +225 01 40 81 04 15\n\n#Kosmos #Abidjan #Agboville #ModeCI`,
     chips: ['Rédige une description produit', 'Idée de promotion'],
   }
 }
@@ -236,9 +236,9 @@ function description(d: AssistantData, q: string): Reply {
     bijoux: ['Finition brillante qui ne ternit pas vite', 'Hypoallergénique, agréable à porter', 'Livré dans un joli écrin, parfait en cadeau'],
     cheveux: ['Formule douce, adaptée aux cheveux crépus, frisés et défrisés', 'Nourrit et fait briller', 'Résultat visible dès les premières utilisations'],
   }
-  const b = benefits[cat] ?? ['Qualité sélectionnée par YVES STORE', 'Pratique au quotidien', 'Excellent rapport qualité-prix']
+  const b = benefits[cat] ?? ['Qualité sélectionnée par Kosmos', 'Pratique au quotidien', 'Excellent rapport qualité-prix']
   return {
-    text: `📝 **Description proposée pour « ${c.name} »**\n\n${c.name} : l’alliance du style et de la qualité, une sélection YVES STORE choisie avec soin.\n\n${b.map((x) => '- ' + x).join('\n')}\n\nPrix : **${fcfa(c.price)}**. Livraison rapide à Abidjan et dans toute la Côte d’Ivoire, paiement à la livraison ou Mobile Money.\n\nVous pouvez copier ce texte et l’adapter (matière, dimensions, couleurs).`,
+    text: `📝 **Description proposée pour « ${c.name} »**\n\n${c.name} : l’alliance du style et de la qualité, une sélection Kosmos choisie avec soin.\n\n${b.map((x) => '- ' + x).join('\n')}\n\nPrix : **${fcfa(c.price)}**. Livraison rapide à Abidjan et dans toute la Côte d’Ivoire, paiement à la livraison ou Mobile Money.\n\nVous pouvez copier ce texte et l’adapter (matière, dimensions, couleurs).`,
     chips: ['Rédige un post pour la promo', 'Statistiques de ce produit'],
   }
 }
@@ -290,7 +290,7 @@ function clientsTop(q: string, d: AssistantData): Reply {
   if (!list.length) return { text: `Aucun achat ${p.label}.`, chips: CHIPS.base }
   const sleepy = [...m.values()].filter((x) => x.n >= 2 && Date.now() - t(x.last) > 45 * DAY).slice(0, 3)
   return {
-    text: `💎 **Meilleurs clients ${p.label}**\n${list.map((x, i) => `${i + 1}. **${x.name}**${x.city ? ` (${x.city})` : ''} — ${fcfa(x.amount)} · ${plural(x.n, 'commande')}`).join('\n')}${sleepy.length ? `\n\n📣 **À relancer** (fidèles mais sans achat depuis 45 jours) : ${sleepy.map((x) => x.name).join(', ')}. Un petit message WhatsApp avec le code YVES10 peut les faire revenir.` : ''}`,
+    text: `💎 **Meilleurs clients ${p.label}**\n${list.map((x, i) => `${i + 1}. **${x.name}**${x.city ? ` (${x.city})` : ''} — ${fcfa(x.amount)} · ${plural(x.n, 'commande')}`).join('\n')}${sleepy.length ? `\n\n📣 **À relancer** (fidèles mais sans achat depuis 45 jours) : ${sleepy.map((x) => x.name).join(', ')}. Un petit message WhatsApp avec le code KOSMOS10 peut les faire revenir.` : ''}`,
     actions: [go.clients], chips: ['Nouveaux inscrits ce mois', 'Villes qui achètent le plus'],
   }
 }
@@ -338,7 +338,7 @@ function stockValue(d: AssistantData): Reply {
 function orderInfo(id: string, d: AssistantData): Reply {
   const o = d.orders.find((x) => x.id.toLowerCase() === id.toLowerCase())
   if (!o) return { text: `Je ne trouve pas la commande **${id.toUpperCase()}**. Vérifiez le numéro.`, actions: [go.orders] }
-  const msg = o.status === 'expediee' ? `Bonjour ${o.customer?.firstName ?? ''}, votre commande ${o.id} est en route 🚚 Vous serez livré(e) très bientôt. Merci pour votre confiance ! — YVES STORE` : o.status === 'livree' ? `Bonjour ${o.customer?.firstName ?? ''}, merci pour votre achat ${o.id} 🙏 Êtes-vous satisfait(e) ? Votre avis nous aide beaucoup. — YVES STORE` : `Bonjour ${o.customer?.firstName ?? ''}, nous avons bien reçu votre commande ${o.id} (${fcfa(o.total)}). Elle est en cours de préparation, nous vous prévenons dès l’expédition. — YVES STORE`
+  const msg = o.status === 'expediee' ? `Bonjour ${o.customer?.firstName ?? ''}, votre commande ${o.id} est en route 🚚 Vous serez livré(e) très bientôt. Merci pour votre confiance ! — Kosmos` : o.status === 'livree' ? `Bonjour ${o.customer?.firstName ?? ''}, merci pour votre achat ${o.id} 🙏 Êtes-vous satisfait(e) ? Votre avis nous aide beaucoup. — Kosmos` : `Bonjour ${o.customer?.firstName ?? ''}, nous avons bien reçu votre commande ${o.id} (${fcfa(o.total)}). Elle est en cours de préparation, nous vous prévenons dès l’expédition. — Kosmos`
   return {
     text: `🧾 **Commande ${o.id}** — ${STATUS[o.status] ?? o.status}\n- Client : ${who(o)} · ${o.customer?.phone ?? ''}\n- ${o.address?.city ?? ''}${o.address?.commune ? ', ' + o.address.commune : ''} · ${SHIP[o.shipping] ?? o.shipping} · ${o.payment}\n- Articles : ${o.lines.map((l) => `${l.qty} × ${l.name}`).join(', ')}\n- Total : **${fcfa(o.total)}** · passée ${ago(o.created_at)}${o.cancel_reason ? `\n- Motif d’annulation : ${o.cancel_reason}` : ''}\n\n💬 **Message WhatsApp suggéré**\n${msg}`,
     actions: [go.orders],
@@ -462,7 +462,7 @@ function passwords(d: AssistantData): Reply {
 }
 
 const HELP: Reply = {
-  text: 'Voici ce que je sais faire :\n- 📊 **Ventes** : « Chiffre d’affaires de la semaine dernière », « Ventes en mars », « Comparer avec le mois dernier »\n- 📦 **Stock** : « Que dois-je réapprovisionner ? », « Produits qui ne se vendent pas », « Valeur de mon stock »\n- 🧾 **Commandes** : « Commandes à traiter », « Taux d’annulation », ou un numéro « YS-… »\n- 👥 **Clients** : « Meilleurs clients », « Nouveaux inscrits ce mois », « Villes qui achètent le plus »\n- 🔑 **Mots de passe** : « Rapport mots de passe », « Qui a réinitialisé son mot de passe ? »\n- 🔮 **Prévisions** : « Prévision fin de mois », « Objectif 1 500 000 »\n- ✍️ **Rédaction** : « Rédige un post pour la promo », « Description pour Sac à main cuir camel »',
+  text: 'Voici ce que je sais faire :\n- 📊 **Ventes** : « Chiffre d’affaires de la semaine dernière », « Ventes en mars », « Comparer avec le mois dernier »\n- 📦 **Stock** : « Que dois-je réapprovisionner ? », « Produits qui ne se vendent pas », « Valeur de mon stock »\n- 🧾 **Commandes** : « Commandes à traiter », « Taux d’annulation », ou un numéro « KS-… »\n- 👥 **Clients** : « Meilleurs clients », « Nouveaux inscrits ce mois », « Villes qui achètent le plus »\n- 🔑 **Mots de passe** : « Rapport mots de passe », « Qui a réinitialisé son mot de passe ? »\n- 🔮 **Prévisions** : « Prévision fin de mois », « Objectif 1 500 000 »\n- ✍️ **Rédaction** : « Rédige un post pour la promo », « Description pour Sac à main cuir camel »',
   chips: CHIPS.base,
 }
 
@@ -470,7 +470,7 @@ const HELP: Reply = {
 export function answer(question: string, d: AssistantData): Reply {
   const q = norm(question)
   if (!q) return HELP
-  const oid = q.match(/ys-[a-z0-9]{4,9}/)?.[0]; if (oid) return orderInfo(oid, d)
+  const oid = q.match(/[yk]s-[a-z0-9]{4,9}/)?.[0]; if (oid) return orderInfo(oid, d)
   if (has(q, 'aide', 'que sais', 'que peux', 'quoi faire', 'comment ca marche', 'help', 'fonctionnalit')) return HELP
   if (/^(bonjour|bonsoir|salut|hello|coucou|merci)/.test(q) && q.split(' ').length <= 3) return q.startsWith('merci') ? { text: 'Avec plaisir 😊 Autre chose ?', chips: CHIPS.base } : welcome(d, '')
   if (has(q, 'mot de passe', 'mots de passe', 'mdp', 'password', 'reinitialis', 'oublie', 'code wa', 'code whatsapp', 'lien de recuperation', 'recuperation')) return passwords(d)
@@ -551,7 +551,7 @@ export function buildFacts(d: AssistantData) {
         derniers_evenements: rows.slice(0, 12).map((r) => ({ client: r.customer_name ?? 'Client', canal: RESET_CHANNEL_FR[r.channel], evenement: RESET_EVENT_FR[r.event], quand: ago(r.created_at) })),
       }
     })(),
-    codes_promo: ['YVES10 : −10 % sur la commande', 'BIENVENUE : −5 000 FCFA dès 30 000 FCFA d’achat'],
+    codes_promo: ['KOSMOS10 : −10 % sur la commande', 'BIENVENUE : −5 000 FCFA dès 30 000 FCFA d’achat'],
     livraison: 'Abidjan 2 000 FCFA, intérieur 3 500 FCFA, offerte dès 50 000 FCFA',
     limites_des_donnees: [
       'Paiements : seul le moyen CHOISI par le client est enregistré ; aucun paiement n’est vérifié ou confirmé automatiquement, et le back-office n’a pas de statut de paiement (le gérant vérifie sur son téléphone marchand).',

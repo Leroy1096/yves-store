@@ -5,8 +5,8 @@
 @layer base {
   html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
   body { font-feature-settings: 'ss01', 'cv11'; }
-  ::selection { background: #D9B56E; color: #0E0D0B; }
-  input[type='range'] { accent-color: #B8893B; }
+  ::selection { background: #FDB52B; color: #0A1A3F; }
+  input[type='range'] { accent-color: #EE6A10; }
 }
 
 @layer components {
@@ -30,4 +30,4 @@
   content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .06;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.skeleton { background: linear-gradient(90deg,#EFE8DC 25%,#F7F3EC 50%,#EFE8DC 75%); background-size: 200% 100%; @apply animate-shimmer; }
+.skeleton { background: linear-gradient(90deg,#ECEFF5 25%,#F6F7FA 50%,#ECEFF5 75%); background-size: 200% 100%; @apply animate-shimmer; }

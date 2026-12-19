@@ -1,4 +1,4 @@
-# YVES STORE — Mise en ligne, appli Android et maintenance
+# Kosmos — Mise en ligne, appli Android et maintenance
 
 ## 1. Vue d'ensemble
 | Élément | Où | Mise à jour |
@@ -23,14 +23,14 @@ Elles sont définies : dans `.env` (local, non versionné), dans Vercel (Setting
 ## 3. Site web (Vercel)
 - Framework : Vite — commande `npm run build` — dossier `dist`.
 - `vercel.json` : redirection SPA (toutes les pages → `index.html`), cache long des images et du JS, en-têtes de sécurité.
-- Après un changement d'adresse (domaine `yvesstore.com` acheté) : ajouter le domaine dans Vercel → Domains, puis mettre la nouvelle adresse dans
+- Après un changement d'adresse (domaine `kosmos.ci (par ex.)` acheté) : ajouter le domaine dans Vercel → Domains, puis mettre la nouvelle adresse dans
   Supabase → Authentication → URL Configuration (Site URL + Redirect URLs) et dans le secret `SITE_URL` des fonctions.
 
 ## 4. Appli Android (Capacitor + GitHub Actions)
 - Capacitor 7 embarque le site (`dist/`) dans une appli native. Identifiant : `ci.yvesstore.app`.
-- Workflow `.github/workflows/android.yml` : build du site → `cap sync` → `gradlew assembleRelease` → signature → publication dans **Releases** (`YVES-STORE.apk`).
+- Workflow `.github/workflows/android.yml` : build du site → `cap sync` → `gradlew assembleRelease` → signature → publication dans **Releases** (`Kosmos.apk`).
 - Lien permanent de la dernière version :
-  `https://github.com/Leroy1096/yves-store/releases/latest/download/YVES-STORE.apk`
+  `https://github.com/Leroy1096/yves-store/releases/latest/download/Kosmos.apk`
 - Relancer à la main : GitHub → Actions → « Appli Android (APK) » → **Run workflow**.
 
 ### Signature (très important)
@@ -41,7 +41,7 @@ installée chez les clients (il faudrait la désinstaller). Faites-en 2 copies (
 ### Installer l'APK sur un téléphone
 1. Ouvrir le lien ci-dessus sur le téléphone Android.
 2. Ouvrir le fichier téléchargé → autoriser « Installer des applis inconnues » pour le navigateur.
-3. Installer, puis ouvrir **YVES STORE**.
+3. Installer, puis ouvrir **Kosmos**.
 
 Pour le Google Play Store plus tard : compte développeur (25 $ une fois), générer un `.aab` (`./gradlew bundleRelease`) avec la même clé.
 
@@ -58,7 +58,7 @@ npx cap sync android # copier le build dans le projet Android
 ```
 
 ## 7. Points restant à faire par le propriétaire
-- Domaine `yvesstore.com` + domaine vérifié chez Resend (e-mails aux clients).
+- Domaine `kosmos.ci (par ex.)` + domaine vérifié chez Resend (e-mails aux clients).
 - Supabase → Authentication → Providers/Policies : longueur minimale du mot de passe **8** (le site l'impose déjà, mais le serveur accepte 6).
 - Liens réels Instagram / Facebook / TikTok (fichier `src/components/Footer.tsx`, tableau `SOCIALS` — icônes masquées tant qu'il est vide).
 - Paiement en ligne réel (Mobile Money) : aujourd'hui « paiement à la livraison » / confirmation manuelle.

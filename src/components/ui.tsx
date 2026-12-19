@@ -3,11 +3,14 @@ import { Star } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '../lib/format'
 
-export function Logo({ light = false, className = '' }: { light?: boolean; className?: string }) {
+/** Logo Kosmos : le « K » panier (image fournie par le gérant) + le nom */
+export function Logo({ light = false, compact = false, className = '' }: { light?: boolean; compact?: boolean; className?: string }) {
   return (
-    <span className={cn('inline-flex flex-col items-center leading-none', className)}>
-      <span className={cn('font-display text-[26px] font-semibold tracking-[0.18em]', light ? 'text-ivory' : 'text-ink')}>YVES</span>
-      <span className="mt-0.5 text-[8.5px] font-semibold tracking-[0.62em] text-gold">STORE</span>
+    <span className={cn('inline-flex items-center gap-2 leading-none', className)}>
+      <span className={cn('grid shrink-0 place-items-center', light ? 'h-11 w-11 rounded-xl bg-white p-1' : 'h-10 w-10')}>
+        <img src="/logo-kosmos.png" alt="" width={40} height={40} className="h-full w-full object-contain" />
+      </span>
+      <span className={cn('text-[22px] font-extrabold tracking-[0.06em]', light ? 'text-ivory' : 'text-ink', compact && 'hidden sm:inline')}>KOSMOS</span>
     </span>
   )
 }
@@ -87,7 +90,7 @@ export function PaymentBadges({ dark = false }: { dark?: boolean }) {
     { n: 'Wave', c: '#1DC3F0' },
     { n: 'Moov', c: '#0066B3' },
     { n: 'Visa', c: '#1A1F71' },
-    { n: 'Espèces', c: '#B8893B' },
+    { n: 'Espèces', c: '#EE6A10' },
   ]
   return (
     <div className="flex flex-wrap gap-2">

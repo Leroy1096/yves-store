@@ -4,9 +4,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: '#0E0D0B', 800: '#1A1815', 700: '#2A2723', 500: '#5C5650', 400: '#8A837B' },
-        ivory: { DEFAULT: '#F7F3EC', 100: '#FBF9F5', 200: '#EFE8DC', 300: '#E3D8C6' },
-        gold: { DEFAULT: '#B8893B', light: '#D9B56E', dark: '#8E6726' },
+        ink: { DEFAULT: '#0A1A3F', 800: '#13254F', 700: '#24365F', 600: '#3D4A66', 500: '#56627C', 400: '#8790A5', 300: '#B4BBCB' },
+        ivory: { DEFAULT: '#F6F7FA', 100: '#FBFBFD', 200: '#ECEFF5', 300: '#DCE1EB' },
+        gold: { DEFAULT: '#EE6A10', light: '#FDB52B', dark: '#C2470A' },
       },
       fontFamily: {
         display: ['"Cormorant Garamond"', 'Georgia', 'serif'],

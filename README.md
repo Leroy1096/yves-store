@@ -1,4 +1,4 @@
-# YVES STORE — Boutique en ligne
+# Kosmos — Boutique en ligne
 
 Mode, chaussures, bijoux plaqué or, accessoires de téléphone et soins capillaires — pour les 15 à 80 ans.
 Built with **React 18 + Vite + TypeScript + Tailwind CSS + Framer Motion + Zustand**.
@@ -14,7 +14,7 @@ npm run preview  # serve the production build
 ## 🚀 Mise en ligne
 - **Site web** : déployé sur **Vercel**, mis à jour automatiquement à chaque push sur `main`.
 - **Appli Android** : APK construit par **GitHub Actions** et publié dans **Releases** —
-  [télécharger la dernière version](https://github.com/Leroy1096/yves-store/releases/latest/download/YVES-STORE.apk).
+  [télécharger la dernière version](https://github.com/Leroy1096/yves-store/releases/latest/download/Kosmos.apk).
 - **Contrôle qualité** : ESLint + TypeScript + build à chaque push (workflow « Contrôle du site (CI) »).
 - Guide complet (variables, signature Android, domaine, maintenance) : [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md).
 
@@ -23,7 +23,7 @@ npm run preview  # serve the production build
 - **Boutique** (`/boutique`) : filtres par catégorie, public (homme/femme/unisexe), tranche d’âge, prix max, note, promotions ; 6 tris ; recherche ; tous les filtres sont dans l’URL (liens partageables) ; tiroir de filtres sur mobile.
 - **Fiche produit** (`/produit/:slug`) : galerie avec zoom au survol, swipe mobile, lightbox ; couleurs/tailles ; stock ; date de livraison estimée ; accordéons ; avis avec répartition, filtre par note, « utile » et formulaire d’avis (enregistré) ; produits associés ; barre d’achat fixe sur mobile.
 - **Panier coulissant** : quantités, barre de progression vers la livraison offerte, suggestions d’ajout, enregistré dans localStorage.
-- **Commande** (`/commande`) en 3 étapes : informations (validation des numéros ivoiriens), livraison (Abidjan 24 h / intérieur 48–72 h / retrait en boutique, villes & communes), paiement (à la livraison, Orange Money, MTN MoMo, Wave, Moov, carte) ; codes promo `YVES10` et `BIENVENUE` ; page de confirmation avec suivi WhatsApp.
+- **Commande** (`/commande`) en 3 étapes : informations (validation des numéros ivoiriens), livraison (Abidjan 24 h / intérieur 48–72 h / retrait en boutique, villes & communes), paiement (à la livraison, Orange Money, MTN MoMo, Wave, Moov, carte) ; codes promo `KOSMOS10` et `BIENVENUE` ; page de confirmation avec suivi WhatsApp.
 - Favoris (`/favoris`), recherche instantanée (⌘/Ctrl + K), notifications, page 404, SEO/Open Graph, `vercel.json` (redirections SPA + cache des images).
 
 ## Comptes clients (Supabase)
@@ -84,7 +84,7 @@ Les prix de `src/data/products.ts` suivent l'analyse `../analyse-marche/` (relev
 
 ## WhatsApp
 Numéro : **+225 01 40 81 04 15** — défini à un seul endroit : `src/lib/contact.ts` (`WHATSAPP_NUMBER`, `PHONE_DISPLAY`).
-- Bouton flottant vert + icône du pied de page : message d'accueil YVES STORE (menu « 1. JE VEUX / 2. J'AI UN PROBLÈME »), constante `WA_WELCOME` dans `src/lib/contact.ts`.
+- Bouton flottant vert + icône du pied de page : message d'accueil Kosmos (menu « 1. JE VEUX / 2. J'AI UN PROBLÈME »), constante `WA_WELCOME` dans `src/lib/contact.ts`.
 - Tiroir panier : bouton « Commander sur WhatsApp » (liste + total).
 - Pied de page : icône WhatsApp + numéro cliquable (appel) ; liens « suivre ma commande », « annulation » et « mot de passe oublié » vers ce numéro.
 
@@ -185,7 +185,7 @@ Sécurité : toutes les actions passent par des fonctions Supabase `admin_*` qui
 Depuis la migration `orders_server_side_totals`, le trigger `orders_before_insert` **ignore les montants envoyés par le navigateur** :
 - prix et noms relus dans `catalog_products` (produit inexistant ou retiré → refus `PRODUCT_UNAVAILABLE`) ;
 - quantités 1 à 99 (`INVALID_QTY`), stock vérifié et verrouillé (`OUT_OF_STOCK`) ;
-- codes promo validés en base (`YVES10` −10 %, `BIENVENUE` −5 000 FCFA dès 30 000) dans la colonne `promo_code` ;
+- codes promo validés en base (`KOSMOS10` −10 %, `BIENVENUE` −5 000 FCFA dès 30 000) dans la colonne `promo_code` ;
 - livraison recalculée (Abidjan 2 000, intérieur 3 500, retrait 0, offerte dès 50 000 après remise) ;
 - sous-total, remise, livraison et total réécrits par le serveur.
 Si vous changez les frais ou les codes promo dans `src/lib/format.ts`, changez aussi la fonction `orders_before_insert`.

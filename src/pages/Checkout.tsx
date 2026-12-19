@@ -13,7 +13,7 @@ import { formatPhone } from '../lib/auth-utils'
 import SearchSelect from '../components/SearchSelect'
 import { ABIDJAN_COMMUNES, CITIES, isExpressCity, POPULAR_CITIES } from '../data/cities'
 const PAYMENTS = [
-  { id: 'cod', label: 'Paiement à la livraison', sub: 'Espèces ou Mobile Money à la réception', color: '#B8893B', mm: false },
+  { id: 'cod', label: 'Paiement à la livraison', sub: 'Espèces ou Mobile Money à la réception', color: '#EE6A10', mm: false },
   { id: 'orange', label: 'Orange Money', sub: 'Confirmation par code USSD', color: '#FF7900', mm: true },
   { id: 'mtn', label: 'MTN Mobile Money', sub: 'Confirmation sur votre téléphone', color: '#FFCB05', mm: true },
   { id: 'wave', label: 'Wave', sub: 'Sans frais — lien de paiement par SMS', color: '#1DC3F0', mm: true },
@@ -89,7 +89,7 @@ export default function Checkout() {
     const list = items.map((l) => `• ${l.qty} × ${l.product.name}${l.variant ? ` (${l.variant.replace(/ · /g, ', ')})` : ''} — ${fcfa(l.qty * l.unit)}`).join('\n')
     const where = f.shipping === 'retrait' ? 'Retrait en boutique' : [f.details, f.city === 'Abidjan' ? f.commune : '', f.city].filter(Boolean).join(', ')
     return [
-      'Bonjour YVES STORE 👋',
+      'Bonjour Kosmos 👋',
       'Je souhaite finaliser ma commande sur WhatsApp :',
       list,
       `Sous-total : ${fcfa(subtotal)}${discount ? `\nRéduction${promo ? ` (${promo})` : ''} : −${fcfa(discount)}` : ''}`,
@@ -139,7 +139,7 @@ export default function Checkout() {
     setProcessing(true)
     await new Promise((r) => setTimeout(r, 1800))
     const order: Order = {
-      id: `YS-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`,
+      id: `KS-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`,
       createdAt: new Date().toISOString(),
       customer: { firstName: f.firstName.trim(), lastName: f.lastName.trim(), phone: f.phone, email: f.email },
       address: { city: f.city, commune: f.city === 'Abidjan' ? f.commune : '', details: f.details },
@@ -217,7 +217,7 @@ export default function Checkout() {
               <input value={code} onChange={(e) => { setCode(e.target.value); setCodeErr('') }} onKeyDown={(e) => e.key === 'Enter' && applyCode()} placeholder="Code promo" className="input uppercase" />
               <button onClick={applyCode} className="rounded-xl bg-ink px-5 text-xs font-semibold uppercase tracking-[0.12em] text-ivory hover:bg-gold hover:text-ink">Appliquer</button>
             </div>
-            {codeErr ? <p className="mt-1.5 text-xs text-red-700">{codeErr}</p> : <p className="mt-1.5 text-xs text-ink-400">Essayez <b>YVES10</b> ou <b>BIENVENUE</b></p>}
+            {codeErr ? <p className="mt-1.5 text-xs text-red-700">{codeErr}</p> : <p className="mt-1.5 text-xs text-ink-400">Essayez <b>KOSMOS10</b> ou <b>BIENVENUE</b></p>}
           </div>
         )}
       </div>
@@ -270,7 +270,7 @@ export default function Checkout() {
                   <p className="mt-2 text-sm text-ink-500">Nous vous appellerons pour confirmer la livraison.</p>
                   <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Connecté{profile ? ` en tant que ${profile.first_name}` : ''} — vos informations ont été pré-remplies et la commande sera ajoutée à votre historique.</p>
                   <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                    <Field {...fp('firstName')} label="Prénom *" autoComplete="given-name" placeholder="Yves" />
+                    <Field {...fp('firstName')} label="Prénom *" autoComplete="given-name" placeholder="Aya" />
                     <Field {...fp('lastName')} label="Nom *" autoComplete="family-name" placeholder="Kouamé" />
                     <Field {...fp('phone')} label="Téléphone *" type="tel" autoComplete="tel" placeholder="07 00 00 00 00" />
                     <Field {...fp('email')} label="E-mail (facultatif)" type="email" autoComplete="email" placeholder="vous@exemple.ci" />

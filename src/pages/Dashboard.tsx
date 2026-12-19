@@ -278,7 +278,7 @@ export default function Dashboard() {
   const wishIds = useWishlist((s) => s.ids)
   const wish = products.filter((p) => wishIds.includes(p.id))
 
-  useEffect(() => { document.title = 'Mon compte — YVES STORE' }, [])
+  useEffect(() => { document.title = 'Mon compte — Kosmos' }, [])
 
   if (!ready) return <div className="grid min-h-[70vh] place-items-center"><Loader2 className="animate-spin text-gold" size={32} /></div>
   if (!user) return <Navigate to={`/compte?redirect=${encodeURIComponent(loc.pathname + loc.search)}`} replace />

@@ -23,7 +23,7 @@ export const navItems: NavItem[] = [
   { label: 'Promos', to: '/boutique?promo=1', hot: true },
 ]
 
-export const trendingSearches = ['Black Friday', 'Chaîne or', 'Écouteurs', 'Perruque', 'Wax', 'Baskets', 'Karité', 'Montre', 'Chargeur']
+export const trendingSearches = ['Vêtements', 'Chaussures', 'Bijoux', 'Écouteurs', 'Coque de téléphone', 'Montre', 'Soins cheveux', 'Perruque']
 
 export const shortCat: Record<CategoryId, string> = {
   accessoires: 'Téléphone & Tech',

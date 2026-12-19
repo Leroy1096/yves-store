@@ -60,7 +60,7 @@ export default function AdminApp() {
   const openAi = () => { setAiMounted(true); setAiOpen(true) }
   const loc = useLocation()
   const { badges, reload } = useBadges(!!isAdmin)
-  useEffect(() => { document.title = 'Espace gérant — YVES STORE' }, [])
+  useEffect(() => { document.title = 'Espace gérant — Kosmos' }, [])
   useEffect(() => { if (isAdmin) void reload() }, [loc.pathname, isAdmin, reload])
 
   if (!ready || (user && isAdmin === null)) return <main className="grid min-h-screen place-items-center bg-ivory"><Loader2 className="animate-spin text-gold" size={30} /></main>

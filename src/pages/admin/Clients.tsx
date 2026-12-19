@@ -108,7 +108,7 @@ export default function Clients() {
         (d.length >= 4 && `${c.phone ?? ''} ${c.contact_phone ?? ''}`.replace(/\D/g, '').includes(d))))
   }, [clients, q, filter])
 
-  const exportCsv = () => downloadCsv(`clients-yves-store-${new Date().toISOString().slice(0, 10)}.csv`, [
+  const exportCsv = () => downloadCsv(`clients-kosmos-${new Date().toISOString().slice(0, 10)}.csv`, [
     ['Prénom', 'Nom', 'E-mail', 'Téléphone', 'WhatsApp', 'Ville', 'Commune', 'Inscrit le', 'Commandes', 'Total dépensé (FCFA)', 'Statut'],
     ...list.map((c) => [c.first_name, c.last_name, c.email, c.phone ? formatPhone(c.phone) : '', c.contact_phone ? formatPhone(c.contact_phone) : '', c.city, c.commune, new Date(c.created_at).toLocaleDateString('fr-FR'), c.orders_count, c.total_spent, c.is_admin ? 'Gérant' : c.blocked ? 'Bloqué' : 'Actif']),
   ])

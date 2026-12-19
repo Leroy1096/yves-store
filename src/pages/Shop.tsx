@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { Img, Page, Stars } from '../components/ui'
 import { matches, searchText } from '../lib/search'
-import { ageGroups, categories, products, subcategories, type AgeGroup, type CategoryId, type Gender } from '../data/products'
+import { ageGroups, categories, isFlash, products, subcategories, type AgeGroup, type CategoryId, type Gender } from '../data/products'
 import { cn, fcfa } from '../lib/format'
 
 const SORTS = {
@@ -17,8 +17,11 @@ const SORTS = {
   populaires: 'Plus populaires',
 } as const
 type SortId = keyof typeof SORTS
-const MIN_PRICE = Math.min(...products.map((p) => p.price))
-const MAX_PRICE = Math.ceil(Math.max(...products.map((p) => p.price)) / 5000) * 5000
+/** Bornes de prix recalculées à chaque affichage (le catalogue change quand le gérant ajoute des articles) */
+const priceBounds = () => {
+  const prices = products.map((p) => p.price)
+  return { min: prices.length ? Math.min(...prices) : 0, max: Math.max(50000, Math.ceil(Math.max(0, ...prices) / 5000) * 5000) }
+}
 const list = (v: string | null) => (v ? v.split(',').filter(Boolean) : [])
 
 function Section({ title, children, open = true }: { title: string; children: React.ReactNode; open?: boolean }) {
@@ -36,7 +39,7 @@ function Check({ checked, onChange, label, count }: { checked: boolean; onChange
   return (
   <label className="flex cursor-pointer items-center gap-3 py-1.5 text-sm">
     <span className={cn('grid h-[18px] w-[18px] place-items-center rounded-[5px] border transition', checked ? 'border-ink bg-ink' : 'border-ink/25')}>
-      {checked && <svg width="10" height="10" viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" stroke="#D9B56E" strokeWidth="2" fill="none" /></svg>}
+      {checked && <svg width="10" height="10" viewBox="0 0 12 12"><path d="M2 6.5 5 9l5-6" stroke="#FDB52B" strokeWidth="2" fill="none" /></svg>}
     </span>
     <input type="checkbox" checked={checked} onChange={onChange} className="sr-only" />
     <span className="flex-1">{label}</span>
@@ -46,6 +49,7 @@ function Check({ checked, onChange, label, count }: { checked: boolean; onChange
 }
 
 export default function Shop() {
+  const { min: MIN_PRICE, max: MAX_PRICE } = priceBounds()
   const [sp, setSp] = useSearchParams()
   const [drawer, setDrawer] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
@@ -79,7 +83,7 @@ export default function Shop() {
       (!genders.length || genders.includes(p.gender) || (p.gender === 'Unisexe' && genders.length > 0)) &&
       (!ages.length || p.ages.some((a) => ages.includes(a))) &&
       p.price <= maxPrice && p.rating >= minRating && (!promo || !!p.compareAt) &&
-      (!flash || !!p.flash) && (!express || p.stock >= 20) && (!sub || p.sub === sub) &&
+      (!flash || isFlash(p)) && (!express || p.stock >= 20) && (!sub || p.sub === sub) &&
       (!q || matches(q, searchText(p))),
     )
     const s = [...r]
@@ -216,9 +220,15 @@ export default function Shop() {
           {filtered.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-ink/20 py-24 text-center">
               <Search size={32} className="mx-auto text-gold" />
-              <p className="mt-4 font-display text-3xl">Aucun produit trouvé</p>
-              <p className="mt-2 text-sm text-ink-500">Essayez d’élargir vos filtres.</p>
-              <button onClick={() => setSp({}, { replace: true })} className="btn-dark mt-6">Réinitialiser les filtres</button>
+              {products.length ? <>
+                <p className="mt-4 font-display text-3xl">Aucun produit trouvé</p>
+                <p className="mt-2 text-sm text-ink-500">Essayez d’élargir vos filtres.</p>
+                <button onClick={() => setSp({}, { replace: true })} className="btn-dark mt-6">Réinitialiser les filtres</button>
+              </> : <>
+                <p className="mt-4 text-2xl font-black tracking-tight">Nos articles arrivent bientôt</p>
+                <p className="mx-auto mt-2 max-w-sm px-4 text-sm text-ink-500">Kosmos prépare sa collection. Créez votre compte pour être prévenu(e) dès la mise en ligne.</p>
+                <Link to="/compte?mode=inscription" className="btn-dark mt-6 inline-flex">Être prévenu(e)</Link>
+              </>}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-x-2.5 gap-y-5 sm:grid-cols-3 sm:gap-x-3 xl:grid-cols-4 2xl:grid-cols-5">

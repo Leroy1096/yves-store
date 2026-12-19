@@ -146,7 +146,7 @@ function SendPanel({ a, audience, onClose, onChange, onUnsub }: { a: Announcemen
   const copy = async () => { try { await navigator.clipboard.writeText(personalize(a.message, null)); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { setErr('Copie impossible : sélectionnez le texte à la main.') } }
   const mail: Record<Announcement['email_status'], React.ReactNode> = {
     envoye: <><CheckCircle2 size={16} className="text-emerald-600" /> E-mail envoyé à <b>{a.email_count}</b> abonné{a.email_count > 1 ? 's' : ''}.</>,
-    test: <><Mail size={16} className="text-gold-dark" /><span>Aperçu envoyé sur <b>votre e-mail</b>. Les <b>{nEmail}</b> abonnés e-mail le recevront automatiquement dès que votre domaine (yvesstore.com) sera vérifié.</span></>,
+    test: <><Mail size={16} className="text-gold-dark" /><span>Aperçu envoyé sur <b>votre e-mail</b>. Les <b>{nEmail}</b> abonnés e-mail le recevront automatiquement dès que votre domaine (ex. kosmos.ci) sera vérifié.</span></>,
     aucun: <><Mail size={16} className="text-ink-400" /> Aucun abonné par e-mail pour le moment.</>,
     erreur: <><X size={16} className="text-red-600" /><span>L’e-mail n’est pas parti{a.email_error ? ` (${a.email_error.slice(0, 80)})` : ''}.</span></>,
     a_envoyer: <><Mail size={16} className="text-ink-400" /> E-mail pas encore envoyé.</>,

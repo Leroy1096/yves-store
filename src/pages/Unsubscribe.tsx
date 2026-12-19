@@ -9,7 +9,7 @@ export default function Unsubscribe() {
   const t = sp.get('t') ?? ''
   const [state, setState] = useState<'wait' | 'ok' | 'bad'>('wait')
   useEffect(() => {
-    document.title = 'Désabonnement — YVES STORE'
+    document.title = 'Désabonnement — Kosmos'
     if (!/^[0-9a-f-]{36}$/i.test(t)) { setState('bad'); return }
     supabase.rpc('news_unsubscribe', { p_token: t }).then(({ data, error }) => setState(!error && data ? 'ok' : 'bad'))
   }, [t])

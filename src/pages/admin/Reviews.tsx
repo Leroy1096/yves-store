@@ -19,7 +19,7 @@ export async function fetchAdminReviews() {
 }
 const Stars = ({ n }: { n: number }) => <span className="inline-flex gap-0.5" aria-label={`${n} étoiles sur 5`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} size={13} className={i <= n ? 'fill-gold text-gold' : 'text-ink/15'} />)}</span>
 const TEMPLATES = [
-  'Merci beaucoup pour votre avis et votre confiance ! À très bientôt chez YVES STORE 🙏',
+  'Merci beaucoup pour votre avis et votre confiance ! À très bientôt chez Kosmos 🙏',
   'Merci pour votre retour. Nous sommes désolés de ce désagrément : écrivez-nous sur WhatsApp au 01 40 81 04 15, nous allons trouver une solution ensemble.',
 ]
 

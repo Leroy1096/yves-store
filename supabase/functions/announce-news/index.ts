@@ -1,4 +1,4 @@
-// YVES STORE — annonces « Nouveautés » par e-mail aux abonnés
+// Kosmos — annonces « Nouveautés » par e-mail aux abonnés
 // • POST { action: 'send', id }  — par le gérant connecté (JWT + is_admin) après « Annoncer aux abonnés »
 // • POST { action: 'weekly' }    — par pg_cron chaque lundi 9 h (en-tête secret x-notify-secret) :
 //                                  prépare le brouillon « Résumé de la semaine » et prévient le gérant.
@@ -10,7 +10,7 @@ const RESEND = Deno.env.get('RESEND_API_KEY')
 const SECRET = Deno.env.get('NOTIFY_WEBHOOK_SECRET')
 const FROM = Deno.env.get('RESEND_FROM') || 'onboarding@resend.dev'
 const TO = Deno.env.get('NOTIFY_EMAIL') || 'yvesstore1@gmail.com'
-const SITE = (Deno.env.get('SITE_URL') || 'https://yvesstore.com').replace(/\/+$/, '')
+const SITE = (Deno.env.get('SITE_URL') || 'https://yves-store.vercel.app').replace(/\/+$/, '')
 const TEST = FROM === 'onboarding@resend.dev'
 const URL_ = Deno.env.get('SUPABASE_URL')!
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
@@ -26,26 +26,26 @@ function emailHtml(a: Ann, firstName: string | null, unsubUrl: string, banner = 
   const cards = a.items.slice(0, 12).map((it) => {
     const img = abs(it.image), link = abs(it.url) || SITE
     const old = it.compare_at && it.compare_at > it.price ? `<span style="color:#9b948a;text-decoration:line-through;font-size:13px;margin-left:8px">${fcfa(it.compare_at)}</span>` : ''
-    return `<tr><td style="padding:10px 0;border-bottom:1px solid #efe8dc"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-${img ? `<td width="96" valign="top"><a href="${esc(link)}"><img src="${esc(img)}" width="84" height="104" alt="" style="display:block;border-radius:12px;object-fit:cover;background:#EFE8DC"></a></td>` : ''}
+    return `<tr><td style="padding:10px 0;border-bottom:1px solid #ECEFF5"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+${img ? `<td width="96" valign="top"><a href="${esc(link)}"><img src="${esc(img)}" width="84" height="104" alt="" style="display:block;border-radius:12px;object-fit:cover;background:#ECEFF5"></a></td>` : ''}
 <td valign="top" style="padding-left:6px"><p style="margin:0;font-size:15px;font-weight:bold">${esc(it.name)}</p>
 ${it.short ? `<p style="margin:4px 0 0;font-size:13px;color:#77716a;line-height:1.5">${esc(it.short)}</p>` : ''}
-<p style="margin:8px 0 0;font-size:16px;font-weight:bold;color:#8a6424">${fcfa(it.price)}${old}</p>
-<a href="${esc(link)}" style="display:inline-block;margin-top:10px;background:#0E0D0B;color:#F7F3EC;text-decoration:none;font-size:12px;font-weight:bold;letter-spacing:1px;padding:9px 16px;border-radius:999px">VOIR L’ARTICLE</a></td></tr></table></td></tr>`
+<p style="margin:8px 0 0;font-size:16px;font-weight:bold;color:#C2470A">${fcfa(it.price)}${old}</p>
+<a href="${esc(link)}" style="display:inline-block;margin-top:10px;background:#0A1A3F;color:#F6F7FA;text-decoration:none;font-size:12px;font-weight:bold;letter-spacing:1px;padding:9px 16px;border-radius:999px">VOIR L’ARTICLE</a></td></tr></table></td></tr>`
   }).join('')
   const hello = firstName ? `Bonjour ${esc(firstName)} 👋` : 'Bonjour 👋'
-  const intro = a.kind === 'hebdo' ? 'Voici les nouveautés arrivées cette semaine chez YVES STORE :' : (a.items.length > 1 ? 'De nouveaux articles viennent d’arriver chez YVES STORE :' : 'Un nouvel article vient d’arriver chez YVES STORE :')
-  return `<!doctype html><html lang="fr"><body style="margin:0;background:#F7F3EC;font-family:Arial,Helvetica,sans-serif;color:#0E0D0B">
-${banner}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3EC;padding:28px 12px"><tr><td align="center">
+  const intro = a.kind === 'hebdo' ? 'Voici les nouveautés arrivées cette semaine chez Kosmos :' : (a.items.length > 1 ? 'De nouveaux articles viennent d’arriver chez Kosmos :' : 'Un nouvel article vient d’arriver chez Kosmos :')
+  return `<!doctype html><html lang="fr"><body style="margin:0;background:#F6F7FA;font-family:Arial,Helvetica,sans-serif;color:#0A1A3F">
+${banner}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F7FA;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden">
-<tr><td style="background:#0E0D0B;padding:20px 28px;color:#F7F3EC;font-family:Georgia,serif;font-size:22px;letter-spacing:4px">YVES <span style="color:#B8893B;font-size:11px;letter-spacing:6px">STORE</span></td></tr>
-<tr><td style="padding:26px 28px"><p style="margin:0;color:#B8893B;font-size:11px;letter-spacing:3px;font-weight:bold">${a.kind === 'hebdo' ? 'RÉSUMÉ DE LA SEMAINE' : 'NOUVEAUTÉ'}</p>
+<tr><td style="background:#0A1A3F;padding:20px 28px;color:#F6F7FA;font-family:Georgia,serif;font-size:22px;letter-spacing:4px">KOSMOS</td></tr>
+<tr><td style="padding:26px 28px"><p style="margin:0;color:#EE6A10;font-size:11px;letter-spacing:3px;font-weight:bold">${a.kind === 'hebdo' ? 'RÉSUMÉ DE LA SEMAINE' : 'NOUVEAUTÉ'}</p>
 <h1 style="margin:8px 0 14px;font-family:Georgia,serif;font-weight:normal;font-size:26px">${esc(a.title)}</h1>
 <p style="margin:0 0 6px;font-size:15px">${hello}</p><p style="margin:0 0 8px;font-size:15px;color:#3d3a35">${intro}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${cards}</table>
 <p style="margin:20px 0 0;font-size:14px;line-height:1.6">📲 Une question, une taille, une réservation ? Écrivez-nous sur <a href="https://wa.me/2250140810415" style="color:#1d9e50;font-weight:bold">WhatsApp</a>.</p>
-<a href="${SITE}/boutique" style="display:inline-block;margin-top:16px;background:#B8893B;color:#0E0D0B;text-decoration:none;font-size:12px;font-weight:bold;letter-spacing:1px;padding:12px 22px;border-radius:999px">TOUTE LA BOUTIQUE</a></td></tr>
-<tr><td style="padding:16px 28px;background:#F7F3EC;color:#77716a;font-size:11px;line-height:1.6">YVES STORE · Agboville & Abidjan · +225 01 40 81 04 15<br>Vous recevez cet e-mail car vous êtes abonné(e) aux nouveautés. <a href="${esc(unsubUrl)}" style="color:#77716a">Se désabonner</a></td></tr>
+<a href="${SITE}/boutique" style="display:inline-block;margin-top:16px;background:#EE6A10;color:#ffffff;text-decoration:none;font-size:12px;font-weight:bold;letter-spacing:1px;padding:12px 22px;border-radius:999px">TOUTE LA BOUTIQUE</a></td></tr>
+<tr><td style="padding:16px 28px;background:#F6F7FA;color:#77716a;font-size:11px;line-height:1.6">Kosmos · Agboville & Abidjan · +225 01 40 81 04 15<br>Vous recevez cet e-mail car vous êtes abonné(e) aux nouveautés. <a href="${esc(unsubUrl)}" style="color:#77716a">Se désabonner</a></td></tr>
 </table></td></tr></table></body></html>`
 }
 function emailText(a: Ann, firstName: string | null, unsubUrl: string) {
@@ -71,8 +71,8 @@ async function sendAnnouncement(db: any, id: number) {
 
   if (TEST) {
     // Pas encore de domaine : un aperçu au gérant (Resend refuse les autres destinataires)
-    const banner = `<div style="background:#fff4d6;border-bottom:1px solid #e7cf8c;padding:12px 16px;font-family:Arial;font-size:13px;color:#5c4510;text-align:center">👀 <b>Aperçu gérant.</b> ${list.length} abonné(s) e-mail recevront ce message automatiquement dès que votre domaine (ex. yvesstore.com) sera vérifié chez Resend. Les abonnés WhatsApp : envoi depuis l’Espace gérant → Nouveautés.</div>`
-    const r = await resend('/emails', { from: `YVES STORE <${FROM}>`, to: [TO], subject: `[Aperçu] ${subject}`, html: emailHtml(a, 'Yves', `${SITE}/desabonnement`, banner), text: emailText(a, 'Yves', `${SITE}/desabonnement`) })
+    const banner = `<div style="background:#fff4d6;border-bottom:1px solid #e7cf8c;padding:12px 16px;font-family:Arial;font-size:13px;color:#5c4510;text-align:center">👀 <b>Aperçu gérant.</b> ${list.length} abonné(s) e-mail recevront ce message automatiquement dès que votre domaine (ex. kosmos.ci) sera vérifié chez Resend. Les abonnés WhatsApp : envoi depuis l’Espace gérant → Nouveautés.</div>`
+    const r = await resend('/emails', { from: `Kosmos <${FROM}>`, to: [TO], subject: `[Aperçu] ${subject}`, html: emailHtml(a, 'Aya', `${SITE}/desabonnement`, banner), text: emailText(a, 'Aya', `${SITE}/desabonnement`) })
     await db.from('announcements').update({ email_status: r.ok ? 'test' : 'erreur', email_count: 0, email_error: r.ok ? null : r.error }).eq('id', id)
     return { ok: r.ok, mode: 'test', audience: list.length, error: r.ok ? undefined : r.error }
   }
@@ -82,7 +82,7 @@ async function sendAnnouncement(db: any, id: number) {
   for (let i = 0; i < list.length; i += 100) {
     const batch = list.slice(i, i + 100).map((s) => {
       const unsub = `${SITE}/desabonnement?t=${s.token}`
-      return { from: `YVES STORE <${FROM}>`, to: [s.email], subject, html: emailHtml(a, s.name, unsub), text: emailText(a, s.name, unsub), headers: { 'List-Unsubscribe': `<${unsub}>` } }
+      return { from: `Kosmos <${FROM}>`, to: [s.email], subject, html: emailHtml(a, s.name, unsub), text: emailText(a, s.name, unsub), headers: { 'List-Unsubscribe': `<${unsub}>` } }
     })
     const r = await resend('/emails/batch', batch)
     if (r.ok) sent += batch.length; else lastErr = r.error
@@ -101,13 +101,13 @@ async function weekly(db: any) {
   const items: Item[] = rows.map((r: Record<string, any>) => ({ id: r.id, name: r.name, price: r.price, compare_at: r.compare_at, image: r.images?.[0] ?? null, url: `/produit/${r.slug || r.id}`, short: String(r.description ?? '').split(/(?<=[.!?])\s/)[0].slice(0, 120) || null }))
   const d = (x: Date) => x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Africa/Abidjan' })
   const title = `Les nouveautés de la semaine (${d(new Date(since))} – ${d(new Date())})`
-  const message = ['🗓️ *Les nouveautés de la semaine chez YVES STORE* 🛍️', '', 'Bonjour {prénom} 👋', '',
+  const message = ['🗓️ *Les nouveautés de la semaine chez Kosmos* 🛍️', '', 'Bonjour {prénom} 👋', '',
     ...items.flatMap((it, i) => [`${i + 1}. *${it.name}* — ${fcfa(it.price)}`, `👉 ${SITE}${it.url}`, '']),
-    '📲 Répondez à ce message pour commander ou réserver.', 'YVES STORE ❤️', '', '_Pour ne plus recevoir nos nouveautés, répondez STOP._'].join('\n')
+    '📲 Répondez à ce message pour commander ou réserver.', 'Kosmos ❤️', '', '_Pour ne plus recevoir nos nouveautés, répondez STOP._'].join('\n')
   const { data: a, error } = await db.from('announcements').insert({ kind: 'hebdo', product_ids: items.map((i) => i.id), title, message, items, status: 'brouillon' }).select('id').single()
   if (error) return { ok: false, error: error.message }
   const list = items.map((it) => `<li style="margin:4px 0">${esc(it.name)} — <b>${fcfa(it.price)}</b></li>`).join('')
-  await resend('/emails', { from: `YVES STORE <${FROM}>`, to: [TO], subject: `🗓️ Votre résumé de la semaine est prêt (${items.length} nouveauté${items.length > 1 ? 's' : ''})`,
+  await resend('/emails', { from: `Kosmos <${FROM}>`, to: [TO], subject: `🗓️ Votre résumé de la semaine est prêt (${items.length} nouveauté${items.length > 1 ? 's' : ''})`,
     html: `<div style="font-family:Arial;max-width:560px;margin:auto;padding:24px;background:#fff;border-radius:16px"><h2 style="font-family:Georgia,serif;font-weight:normal">🗓️ Résumé de la semaine prêt</h2><p>Nouveautés ajoutées cette semaine :</p><ul>${list}</ul><p><b>Il n’est pas encore envoyé.</b> Ouvrez <b>Espace gérant → Nouveautés</b>, relisez puis cliquez sur « Annoncer aux abonnés ».</p></div>`,
     text: `Résumé de la semaine prêt (${items.length} nouveautés). Pas encore envoyé : Espace gérant → Nouveautés → « Annoncer aux abonnés ».` })
   return { ok: true, draft: a.id, items: items.length }

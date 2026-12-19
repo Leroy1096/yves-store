@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { BadgeCheck, ChevronDown, Heart, Minus, Plus, RotateCcw, Share2, ShieldCheck, Truck, Wallet, X } from 'lucide-react'
+import { BadgeCheck, ChevronDown, Heart, Minus, PackageCheck, Plus, Share2, ShieldCheck, Truck, Wallet, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
@@ -137,7 +137,7 @@ function Reviews({ p }: { p: Product }) {
       <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-ink-500">{r.comment}</p>
       {r.reply && (
         <div className="mt-4 rounded-2xl border-l-4 border-gold bg-ivory-200/70 px-4 py-3" data-testid="review-reply">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-gold-dark">Réponse de YVES STORE</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-gold-dark">Réponse de Kosmos</p>
           <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-700">{r.reply}</p>
         </div>
       )}
@@ -246,8 +246,8 @@ export default function ProductPage() {
 
   useEffect(() => {
     setSize(p?.sizes?.length === 1 ? p.sizes[0] : undefined); setColor(p?.colors?.[0]?.name); setQty(1); setSizeErr(false); setPick(p ? defaultPick(p) : {})
-    if (p) document.title = `${p.name} — YVES STORE`
-    return () => { document.title = 'YVES STORE — Mode, Bijoux, Chaussures & Accessoires | Côte d’Ivoire' }
+    if (p) document.title = `${p.name} — Kosmos`
+    return () => { document.title = 'Kosmos — Mode, Bijoux, Chaussures & Accessoires | Côte d’Ivoire' }
   }, [p])
 
   if (!p) {
@@ -287,7 +287,7 @@ export default function ProductPage() {
     notify(`${p.name} ajouté au panier`, p.images[0]); openCart()
   }
   const share = async () => {
-    const data = { title: p.name, text: `${p.name} — ${fcfa(range.min)} sur YVES STORE`, url: location.href }
+    const data = { title: p.name, text: `${p.name} — ${fcfa(range.min)} sur Kosmos`, url: location.href }
     if (navigator.share) { try { await navigator.share(data) } catch { /* cancelled */ } } else { await navigator.clipboard?.writeText(location.href); notify('Lien copié !') }
   }
 
@@ -377,15 +377,15 @@ export default function ProductPage() {
           <div className="mt-7 grid gap-3 rounded-2xl bg-ivory-200/70 p-5 text-sm sm:grid-cols-2">
             <p className="flex gap-3"><Truck size={18} className="shrink-0 text-gold" /><span>Livré à Abidjan dès <b className="capitalize">{delivery}</b></span></p>
             <p className="flex gap-3"><Wallet size={18} className="shrink-0 text-gold" /><span>Paiement à la livraison ou Mobile Money</span></p>
-            <p className="flex gap-3"><RotateCcw size={18} className="shrink-0 text-gold" /><span>Retours & échanges sous 7 jours</span></p>
+            <p className="flex gap-3"><PackageCheck size={18} className="shrink-0 text-gold" /><span>Article défectueux ou erreur de notre part : échange ou remboursement</span></p>
             <p className="flex gap-3"><ShieldCheck size={18} className="shrink-0 text-gold" /><span>Livraison offerte dès {fcfa(FREE_SHIPPING)}</span></p>
           </div>
 
           <div className="mt-8 border-t border-ink/10">
             <Accordion title="Description" defaultOpen><p>{p.description}</p></Accordion>
             <Accordion title="Détails & composition"><ul className="space-y-2">{p.details.map((d) => <li key={d} className="flex gap-2"><span className="text-gold">✦</span>{d}</li>)}</ul></Accordion>
-            <Accordion title="Livraison & retours">
-              <p><b>Abidjan :</b> 2 000 FCFA, livraison sous 24 h (commande avant 14 h).<br /><b>Intérieur du pays :</b> 3 500 FCFA, 48 – 72 h (Agboville, Bouaké, Yamoussoukro, San-Pédro, Korhogo, Daloa…).<br /><b>Retrait gratuit</b> en boutique à Agboville ou Cocody.<br />Livraison offerte dès {fcfa(FREE_SHIPPING)}. Retours et échanges gratuits sous 7 jours.</p>
+            <Accordion title="Livraison & garantie">
+              <p><b>Abidjan :</b> 2 000 FCFA, livraison sous 24 h (commande avant 14 h).<br /><b>Intérieur du pays :</b> 3 500 FCFA, 48 – 72 h (Agboville, Bouaké, Yamoussoukro, San-Pédro, Korhogo, Daloa…).<br /><b>Retrait gratuit</b> en boutique à Agboville ou Cocody.<br />Livraison offerte dès {fcfa(FREE_SHIPPING)}.<br /><b>Pas de retour</b> sur les articles achetés, sauf article défectueux ou erreur de notre part (mauvais article, taille ou couleur) : nous l’échangeons ou vous remboursons. Signalez-le sur WhatsApp dès la réception.</p>
             </Accordion>
             <Accordion title="Pour qui ?"><p>{p.gender} · Idéal pour les {p.ages.map((a) => `${a} ans`).join(', ')}.</p></Accordion>
           </div>

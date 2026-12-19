@@ -9,7 +9,7 @@ const NEW_CAT = '__nouvelle__'
 const MAX_PHOTOS = 4
 const COLOR_HEX: Record<string, string> = {
   noir: '#111111', blanc: '#FFFFFF', rouge: '#C0392B', bleu: '#2E5EAA', marine: '#1F2A44', vert: '#2E7D4F', kaki: '#6B6B3A', jaune: '#E8C33A', rose: '#E8A0B4', fuchsia: '#C2185B',
-  orange: '#E67E22', violet: '#7B4FA0', marron: '#6B4226', chocolat: '#4A2C1A', beige: '#D9C3A0', camel: '#C19A6B', creme: '#F3EAD8', ivoire: '#F7F3EC', gris: '#8A8A8A',
+  orange: '#E67E22', violet: '#7B4FA0', marron: '#6B4226', chocolat: '#4A2C1A', beige: '#D9C3A0', camel: '#C19A6B', creme: '#F3EAD8', ivoire: '#F6F7FA', gris: '#8A8A8A',
   dore: '#C9A24A', or: '#C9A24A', argent: '#C0C0C0', argente: '#C0C0C0', bordeaux: '#6D1A2A', turquoise: '#1ABC9C', nude: '#E3BC9A',
 }
 const colorHex = (n: string) => COLOR_HEX[n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(' ')[0]] ?? '#9A9A9A'
