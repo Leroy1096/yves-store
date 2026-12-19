@@ -16,7 +16,7 @@ type Mode = 'connexion' | 'inscription'
 const perks = [
   { i: Package, t: 'Suivi de vos commandes', d: 'Historique et statut en temps réel' },
   { i: MapPin, t: 'Commande express', d: 'Adresse et coordonnées pré-remplies' },
-  { i: Gift, t: '-5 000 FCFA offerts', d: 'Code BIENVENUE sur la 1re commande' },
+  { i: Gift, t: 'Retour facile', d: 'Sous 2 jours après réception, quel que soit le motif' },
   { i: Heart, t: 'Offres membres', d: 'Ventes privées et nouveautés en avant-première' },
 ]
 
@@ -227,7 +227,7 @@ export default function Account() {
                 <motion.div key="welcome" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="text-center">
                   <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 12 }} className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-gold"><Sparkles size={34} className="text-ink" /></motion.div>
                   <h2 className="h-display mt-6 text-5xl">Compte créé !</h2>
-                  <p className="mt-3 text-ink-500">Bienvenue chez Kosmos. Votre code <b className="text-ink">BIENVENUE</b> vous offre 5 000 FCFA sur votre première commande dès 30 000 FCFA.</p>
+                  <p className="mt-3 text-ink-500">Bienvenue chez Kosmos. Vous pouvez maintenant commander en quelques clics, suivre vos commandes et enregistrer vos favoris.</p>
                   <div className="mt-8 flex flex-col gap-3">
                     <button onClick={goAfterAuth} className="btn-dark">{redirect === '/mon-compte' ? 'Accéder à mon espace' : redirect.startsWith('/gerant') ? 'Accéder à l’espace gérant' : 'Continuer'}</button>
                     <Link to="/boutique" className="btn-outline">Découvrir la boutique</Link>

@@ -20,11 +20,6 @@ export const STORE_LOCATION = 'Oupoyo, axe Soubré – Méagui'
 export const ONLINE_PAY_NOTE = 'Paiement en ligne non disponible pour le moment'
 export type ShippingId = keyof typeof SHIPPING
 
-export const PROMOS: Record<string, { label: string; apply: (subtotal: number) => number }> = {
-  KOSMOS10: { label: '-10 % sur la commande', apply: (s) => Math.round(s * 0.1) },
-  BIENVENUE: { label: '-5 000 FCFA dès 30 000 FCFA', apply: (s) => (s >= 30000 ? 5000 : 0) },
-}
-
 /** 1234 → « 1,2k+ » (style marketplace) */
 export const soldLabel = (n = 0) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.', ',').replace(',0', '')}k+` : n >= 100 ? `${Math.floor(n / 100) * 100}+` : `${n}`)
 /** Pourcentage « vendu » pour la jauge vente flash (stable par produit) */

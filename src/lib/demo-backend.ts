@@ -25,6 +25,8 @@ interface DB {
   product_reviews?: Row[]
   ai_actions_log?: Row[]
   payment_methods?: Row[]
+  promo_codes?: Row[]
+  promo_attempts?: Row[]
   seq: number
 }
 
@@ -464,10 +466,11 @@ class Query {
       }
       if (!lines.length) return fail('EMPTY_CART')
       for (const [id, q] of need) { const c = db.catalog_products.find((x) => x.id === id)!; if (c.stock < q) return fail(`OUT_OF_STOCK|${c.name}|${c.stock}`) }
-      const code = String(o.promo_code ?? '').trim().toUpperCase()
-      const disc = code === 'KOSMOS10' ? Math.round(sub * 0.1) : code === 'BIENVENUE' && sub >= 30000 ? 5000 : 0
+      const pe = promoEval(db, o.promo_code, uid() ?? null, sub)
+      if (String(o.promo_code ?? '').trim() && !pe.code) return fail(`PROMO_INVALID|${pe.error ?? 'INVALID'}`)
+      const code = pe.code; const disc = pe.discount
       const ship = 0 // frais confirmés par le gérant (appel / WhatsApp)
-      Object.assign(o, { lines, subtotal: sub, discount: disc, shipping_cost: ship, total: Math.max(0, sub - disc + ship), promo_code: disc ? code : null })
+      Object.assign(o, { lines, subtotal: sub, discount: disc, shipping_cost: ship, total: Math.max(0, sub - disc + ship), promo_code: code })
       db.orders.push(o)
       for (const l of o.lines ?? []) {
         const c = db.catalog_products.find((x) => x.id === l.id); if (!c) continue
@@ -500,6 +503,25 @@ function moveStock(db: DB, id: string, delta: number, kind: string, note: string
 function cancelOrder(db: DB, o: Row, reason: string | null) {
   o.status = 'annulee'; o.cancelled_at = iso(); o.cancel_reason = reason
   for (const l of o.lines ?? []) if (l.id) moveStock(db, l.id, l.qty, 'retour', `Annulation ${o.id}`, o.id)
+}
+/** Codes promo (créés par le gérant) — même logique que private.promo_eval côté serveur */
+function promoEval(db: DB, raw: unknown, user: string | null, sub: number): { code: string | null; discount: number; error: string | null; label: string | null } {
+  const code = String(raw ?? '').trim().toUpperCase()
+  const none = (error: string | null) => ({ code: null, discount: 0, error, label: null })
+  if (!code) return none(null)
+  const r = (db.promo_codes ?? []).find((x) => x.code === code)
+  const now = Date.now()
+  if (!r || !r.active || (r.starts_at && now < Date.parse(r.starts_at))) return none('INVALID')
+  if (r.ends_at && now > Date.parse(r.ends_at)) return none('EXPIRED')
+  if (sub < Number(r.min_subtotal || 0)) return none(`MIN|${r.min_subtotal}`)
+  const live = db.orders.filter((o) => o.status !== 'annulee')
+  if (r.first_order_only && live.some((o) => o.user_id === user)) return none('FIRST_ORDER')
+  if (r.once_per_customer && live.some((o) => o.user_id === user && o.promo_code === code)) return none('ALREADY_USED')
+  if (r.max_uses && live.filter((o) => o.promo_code === code).length >= r.max_uses) return none('EXHAUSTED')
+  let d = r.kind === 'percent' ? Math.round((sub * r.value) / 100) : Number(r.value)
+  if (r.max_discount) d = Math.min(d, Number(r.max_discount))
+  d = Math.max(0, Math.min(d, sub))
+  return { code, discount: d, error: null, label: r.kind === 'percent' ? `-${r.value} %` : `-${new Intl.NumberFormat('fr-FR').format(r.value).replace(/\u202f|\u00a0/g, ' ')} FCFA` }
 }
 const digits = (s?: string | null) => (s ?? '').replace(/\D/g, '').slice(-10)
 
@@ -693,6 +715,49 @@ async function rpc(name: string, a: Row = {}): Promise<Res> {
       }
       const m = list.find((x) => x.id === a.p_id); if (!m) return fail('NOT_FOUND')
       Object.assign(m, fields, a.p_active == null ? {} : { active: !!a.p_active }); return out(m)
+    }
+    case 'check_promo_code': {
+      const me = uid(); if (!me) return delay(ok({ ok: false, error: 'NOT_AUTH' }))
+      const att = (db.promo_attempts ??= []).filter((x) => Date.parse(x.at) > Date.now() - 86400000)
+      db.promo_attempts = att
+      if (att.filter((x) => x.user_id === me && Date.parse(x.at) > Date.now() - 600000).length >= 10) return delay(ok({ ok: false, error: 'RATE_LIMIT' }))
+      const pe = promoEval(db, String(a.p_code ?? '').slice(0, 30), me, Math.max(0, Math.round(Number(a.p_subtotal) || 0)))
+      if (!pe.code) { att.push({ user_id: me, at: iso() }); return out({ ok: false, error: pe.error ?? 'INVALID' }) }
+      return out({ ok: true, code: pe.code, discount: pe.discount, label: pe.label })
+    }
+    case 'admin_list_promo_codes': {
+      if (!admin) return need()!
+      const live = db.orders.filter((o) => o.status !== 'annulee')
+      const list = [...(db.promo_codes ?? [])].sort((x, y) => Number(y.active) - Number(x.active) || String(y.created_at).localeCompare(String(x.created_at)))
+      return out(list.map((pc) => { const os = live.filter((o) => o.promo_code === pc.code); return { ...pc, uses: os.length, total_discount: os.reduce((t, o) => t + Number(o.discount || 0), 0) } }))
+    }
+    case 'admin_save_promo_code': {
+      if (!admin) return need()!
+      const list = (db.promo_codes ??= [])
+      const code = String(a.p_code ?? '').trim().toUpperCase(); const kind = String(a.p_kind ?? ''); const value = Math.round(Number(a.p_value) || 0)
+      if (!/^[A-Z0-9]{4,20}$/.test(code)) return fail('INVALID_CODE')
+      if (!['percent', 'fixed'].includes(kind)) return fail('INVALID_KIND')
+      if (value <= 0 || (kind === 'percent' && value > 90) || value > 1000000) return fail('INVALID_VALUE')
+      if (a.p_starts_at && a.p_ends_at && Date.parse(a.p_ends_at) <= Date.parse(a.p_starts_at)) return fail('INVALID_DATES')
+      const ex = list.find((x) => x.code === code)
+      if (ex && a.p_is_new !== false) return fail('DUPLICATE_CODE')
+      const fields = { code, kind, value, min_subtotal: Math.max(0, Math.round(Number(a.p_min_subtotal) || 0)), max_discount: Number(a.p_max_discount) || null,
+        first_order_only: !!a.p_first_order_only, once_per_customer: a.p_once_per_customer !== false, max_uses: Number(a.p_max_uses) || null,
+        starts_at: a.p_starts_at || null, ends_at: a.p_ends_at || null, active: a.p_active !== false, note: String(a.p_note ?? '').trim().slice(0, 200) || null, updated_at: iso() }
+      if (ex) { Object.assign(ex, fields); return out(ex) }
+      const r = { ...fields, created_at: iso() }; list.push(r); return out(r)
+    }
+    case 'admin_set_promo_active': {
+      if (!admin) return need()!
+      const r = (db.promo_codes ?? []).find((x) => x.code === String(a.p_code ?? '').trim().toUpperCase())
+      if (r) { r.active = !!a.p_active; r.updated_at = iso() }
+      return out(!!r)
+    }
+    case 'admin_delete_promo_code': {
+      if (!admin) return need()!
+      const list = (db.promo_codes ??= []); const i = list.findIndex((x) => x.code === String(a.p_code ?? '').trim().toUpperCase())
+      if (i >= 0) list.splice(i, 1)
+      return out(i >= 0)
     }
     case 'admin_delete_payment_method': {
       if (!admin) return need()!

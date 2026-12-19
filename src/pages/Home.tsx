@@ -1,8 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Clock, Droplets, Flame, Footprints, Gem, Gift, Hash, MapPin, MessageCircle, PackageCheck, ShieldCheck, Shirt, Smartphone, Sparkles, Tag, Truck, Wallet, Zap } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, Droplets, Flame, Footprints, Gem, Hash, MapPin, MessageCircle, PackageCheck, ShieldCheck, Shirt, Smartphone, Sparkles, Tag, Truck, Wallet, Zap } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CouponTicket, coupons } from '../components/Floating'
 import ProductCard from '../components/ProductCard'
 import { Img, Page } from '../components/ui'
 import { shortCat } from '../data/nav'
@@ -16,7 +15,7 @@ import { useRecent } from '../store'
 const slides = [
   { eyebrow: 'Bienvenue chez Kosmos', title: 'Tout votre style, un seul endroit', sub: 'Mode, chaussures, bijoux, accessoires de téléphone et soins cheveux, livrés partout en Côte d’Ivoire.', cta: 'Découvrir la boutique', to: '/boutique', bg: 'from-[#0A1A3F] via-[#13254F] to-[#24365F]', glow: 'bg-gold/40' },
   { eyebrow: 'Livraison', title: 'Partout en Côte d’Ivoire', sub: 'Expédié depuis Oupoyo (axe Soubré – Méagui). Frais confirmés par appel ou WhatsApp selon votre ville.', cta: 'Commander', to: '/boutique', bg: 'from-[#C2470A] via-[#EE6A10] to-[#FDB52B]', glow: 'bg-white/25' },
-  { eyebrow: 'Code KOSMOS10', title: '-10 % sur votre commande', sub: 'Saisissez le code KOSMOS10 au moment de payer. Valable sur toute la boutique.', cta: 'J’en profite', to: '/boutique', bg: 'from-[#13254F] via-[#0A1A3F] to-[#3a1d0b]', glow: 'bg-gold-light/40' },
+  { eyebrow: 'Retour facile', title: 'Changé d’avis ? Retour sous 2 jours', sub: 'Quel que soit le motif, retournez votre article non porté dans son emballage sous 2 jours après réception.', cta: 'Voir la boutique', to: '/boutique', bg: 'from-[#13254F] via-[#0A1A3F] to-[#3a1d0b]', glow: 'bg-gold-light/40' },
   { eyebrow: 'Paiement facile', title: 'Payez à la livraison', sub: `${ONLINE_PAY_NOTE}. Vous réglez simplement à la réception de votre colis.`, cta: 'Voir la boutique', to: '/boutique', bg: 'from-[#0A1A3F] via-[#24365F] to-[#C2470A]', glow: 'bg-gold/30' },
 ]
 
@@ -99,7 +98,7 @@ function ComingSoonSide() {
   const perks = [
     { icon: Truck, t: 'Livraison', d: 'Partout en Côte d’Ivoire' },
     { icon: Wallet, t: 'Paiement à la livraison', d: 'Paiement en ligne bientôt' },
-    { icon: Gift, t: 'Code KOSMOS10', d: '-10 % sur votre commande' },
+    { icon: ShieldCheck, t: 'Retour sous 2 jours', d: 'Quel que soit le motif' },
   ]
   return (
     <div className="hidden flex-col gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-ink/5 lg:flex">
@@ -192,21 +191,6 @@ function FlashSale() {
         <Scroller>
           {flash.map((p) => <ProductCard key={p.id} p={p} flash className="w-[38%] shrink-0 snap-start sm:w-[23%] lg:w-[15.5%]" />)}
         </Scroller>
-      </div>
-    </section>
-  )
-}
-
-/* ───────────────────────── Coupons ───────────────────────── */
-function CouponBar() {
-  return (
-    <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-ink/5 sm:p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-sm font-extrabold sm:text-base">🎁 Coupons du jour</p>
-        <Link to="/compte?mode=inscription" className="text-xs font-semibold text-ink-500 hover:text-ink">Récupérer plus ›</Link>
-      </div>
-      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
-        {coupons.map((c) => <CouponTicket key={c.code} c={c} />)}
       </div>
     </section>
   )
@@ -416,13 +400,11 @@ export default function Home() {
           {empty ? (
             <>
               <ComingSoon />
-              <CouponBar />
               <TrustBar />
             </>
           ) : (
             <>
               <FlashSale />
-              <CouponBar />
               <PromoBlocks />
               <TopTrends />
               <RecentlyViewed />

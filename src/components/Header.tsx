@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { BadgeCheck, ChevronRight, Heart, LayoutGrid, LogOut, Package, ShoppingBag, Ticket, Truck, User } from 'lucide-react'
+import { BadgeCheck, ChevronRight, Heart, LayoutGrid, LogOut, Package, ShoppingBag, Truck, User } from 'lucide-react'
 import NewsBell from './NewsBell'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -15,7 +15,7 @@ import { useBackClose } from '../lib/backButton'
 
 const perks = [
   { icon: Truck, text: 'Livraison partout en Côte d’Ivoire' },
-  { icon: Ticket, text: '-10 % avec le code KOSMOS10' },
+  { icon: Package, text: 'Suivez vos commandes depuis votre espace client' },
   { icon: BadgeCheck, text: 'Paiement à la livraison · retour sous 2 jours' },
 ]
 
@@ -26,7 +26,7 @@ function PromoStrip() {
     <div className="relative z-50 bg-ink text-ivory">
       <div className="container-x hidden h-8 items-center justify-center gap-10 text-[11px] font-medium tracking-wide md:flex">
         {perks.map((p) => <span key={p.text} className="flex items-center gap-2"><p.icon size={14} className="text-gold-light" />{p.text}</span>)}
-        <Link to="/compte?mode=inscription" className="font-bold text-gold-light hover:underline">-5 000 FCFA sur votre 1ʳᵉ commande ›</Link>
+        <Link to="/boutique" className="font-bold text-gold-light hover:underline">Découvrir la boutique ›</Link>
       </div>
       <div className="relative h-8 overflow-hidden md:hidden">
         <AnimatePresence mode="wait">
@@ -128,7 +128,7 @@ function AccountMenu() {
           ) : (
             <>
               <p className="text-sm font-bold">Bienvenue chez Kosmos</p>
-              <p className="mt-1 text-xs text-ink-500">Connectez-vous pour suivre vos commandes et profiter de -5 000 FCFA.</p>
+              <p className="mt-1 text-xs text-ink-500">Connectez-vous pour suivre vos commandes et retrouver vos favoris.</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <Link to="/compte" className="rounded-full bg-ink py-2 text-center text-xs font-bold text-ivory hover:bg-gold hover:text-ink">Connexion</Link>
                 <Link to="/compte?mode=inscription" className="rounded-full border border-ink py-2 text-center text-xs font-bold hover:bg-ink hover:text-ivory">Inscription</Link>
@@ -140,7 +140,6 @@ function AccountMenu() {
           <ul className="space-y-0.5 text-sm">
             <li><Link to={user ? '/mon-compte?onglet=commandes' : '/compte?redirect=/mon-compte?onglet=commandes'} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-ivory-200"><Package size={16} /> Mes commandes</Link></li>
             <li><Link to="/favoris" className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-ivory-200"><Heart size={16} /> Mes favoris</Link></li>
-            <li><Link to={user ? '/mon-compte' : '/compte?mode=inscription'} className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-ivory-200"><Ticket size={16} /> Mes coupons</Link></li>
             {user && <li><button onClick={() => signOut()} className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-red-700 hover:bg-red-50"><LogOut size={16} /> Se déconnecter</button></li>}
           </ul>
         </div>

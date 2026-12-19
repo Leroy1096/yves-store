@@ -1,4 +1,4 @@
-import { Boxes, CreditCard, ExternalLink, LayoutDashboard, Loader2, Megaphone, MessageCircle, ShoppingBag, Star, Tag, UserCog, Users } from 'lucide-react'
+import { Boxes, CreditCard, ExternalLink, LayoutDashboard, Loader2, Megaphone, MessageCircle, ShoppingBag, Star, Tag, TicketPercent, UserCog, Users } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Logo } from '../../components/ui'
@@ -19,6 +19,7 @@ const AdminProfile = lazy(() => import('./AdminProfile'))
 const News = lazy(() => import('./News'))
 const Reviews = lazy(() => import('./Reviews'))
 const Payments = lazy(() => import('./Payments'))
+const Promos = lazy(() => import('./Promos'))
 
 const NAV = [
   { to: '/gerant', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
@@ -30,6 +31,7 @@ const NAV = [
   { to: '/gerant/avis', label: 'Avis clients', icon: Star, badge: 'reviews' as const },
   { to: '/gerant/nouveautes', label: 'Nouveautés', icon: Megaphone, badge: 'news' as const },
   { to: '/gerant/paiements', label: 'Paiements', icon: CreditCard },
+  { to: '/gerant/codes-promo', label: 'Codes promo', icon: TicketPercent },
   { to: '/gerant/profil', label: 'Mon profil', icon: UserCog },
 ]
 
@@ -129,6 +131,7 @@ export default function AdminApp() {
               <Route path="nouveautes" element={<News />} />
               <Route path="avis" element={<Reviews onChange={reload} />} />
               <Route path="paiements" element={<Payments />} />
+              <Route path="codes-promo" element={<Promos />} />
               <Route path="profil" element={<AdminProfile />} />
               <Route path="*" element={<Navigate to="/gerant" replace />} />
             </Routes>

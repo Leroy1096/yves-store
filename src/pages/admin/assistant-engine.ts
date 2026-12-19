@@ -129,7 +129,7 @@ const CHIPS = {
   sales: ['Comparer avec le mois dernier', 'Meilleurs clients', 'Quel est le meilleur jour pour vendre ?'],
   stock: ['Produits qui ne se vendent pas', 'Idée de promotion', 'Valeur de mon stock'],
 }
-const go = { orders: { label: 'Ouvrir les commandes', to: '/gerant/commandes' }, stock: { label: 'Ouvrir le stock', to: '/gerant/stock' }, prices: { label: 'Produits & prix', to: '/gerant/produits' }, clients: { label: 'Clients inscrits', to: '/gerant/clients' }, msgs: { label: 'Messages WhatsApp', to: '/gerant/messages' } }
+const go = { orders: { label: 'Ouvrir les commandes', to: '/gerant/commandes' }, stock: { label: 'Ouvrir le stock', to: '/gerant/stock' }, prices: { label: 'Produits & prix', to: '/gerant/produits' }, clients: { label: 'Clients inscrits', to: '/gerant/clients' }, msgs: { label: 'Messages WhatsApp', to: '/gerant/messages' }, promos: { label: 'Codes promo', to: '/gerant/codes-promo' } }
 
 export function welcome(d: AssistantData, name: string): Reply {
   const r = brief(d)
@@ -210,8 +210,8 @@ function promo(d: AssistantData): Reply {
   const items = dm.length ? dm : d.catalog.filter((c) => c.active).sort((a, b) => b.stock - a.stock).slice(0, 3)
   const promoLines = items.map((c, i) => { const off = i === 0 ? 20 : 15; return `- **${c.name}** : ${fcfa(c.price)} → **${fcfa(Math.round((c.price * (100 - off)) / 100 / 100) * 100)}** (−${off} %)` })
   return {
-    text: `🎯 **Proposition de promotion**\n${promoLines.join('\n')}\n\n- Lancez-la un **${r.bestDay}**, votre meilleur jour, et publiez entre **${r.hours}** (heures où vos clients commandent le plus).\n${best ? `- Astuce : proposez un lot avec **${best.name}** (votre best-seller) pour faire découvrir les autres articles.\n` : ''}- Rappelez les codes existants : **KOSMOS10** et **BIENVENUE** (nouveaux clients).\n\nPour appliquer les prix, allez dans « Produits & prix » et mettez l’ancien prix en prix barré.`,
-    actions: [go.prices], chips: ['Rédige un post pour la promo', 'Quel est le meilleur jour pour vendre ?', 'Produits qui ne se vendent pas'],
+    text: `🎯 **Proposition de promotion**\n${promoLines.join('\n')}\n\n- Lancez-la un **${r.bestDay}**, votre meilleur jour, et publiez entre **${r.hours}** (heures où vos clients commandent le plus).\n${best ? `- Astuce : proposez un lot avec **${best.name}** (votre best-seller) pour faire découvrir les autres articles.\n` : ''}- Vous pouvez aussi créer un code promo réservé à vos clients dans **Codes promo** et l’envoyer par WhatsApp (il n’est affiché nulle part sur le site).\n\nPour appliquer les prix, allez dans « Produits & prix » et mettez l’ancien prix en prix barré.`,
+    actions: [go.prices, go.promos], chips: ['Rédige un post pour la promo', 'Quel est le meilleur jour pour vendre ?', 'Produits qui ne se vendent pas'],
   }
 }
 
@@ -399,7 +399,7 @@ function audit(d: AssistantData): Reply {
   if (todo.length) todoList.push(`Traiter les **${plural(todo.length, 'commande')} en attente**${late ? ` (dont ${late} en retard)` : ''}`)
   if (plan[0]) todoList.push(`Réapprovisionner : ${plan.slice(0, 3).map((x) => `${x.c.name} (+${x.order})`).join(', ')}`)
   if (dm[0]) todoList.push(`Promotion sur les produits dormants (ex. **${dm[0].name}**, ${dm[0].stock} en stock)`)
-  if (all.length - buyers.length > 0) todoList.push(`Relancer les inscrits sans commande avec le code **BIENVENUE**`)
+  if (all.length - buyers.length > 0) todoList.push(`Relancer les inscrits sans commande (par ex. avec un code promo créé dans **Codes promo**)`)
   return {
     text: `🩺 **Audit de la boutique** — ${new Date(now).toISOString().slice(0, 10).split('-').reverse().join('/')}\n\n**📊 Ventes**\n- ${m.label} : **${fcfa(s.revenue)}** · ${plural(s.n, 'commande')} · panier moyen ${fcfa(s.avg)}\n- 30 derniers jours : ${fcfa(s30.revenue)} · ${plural(s30.n, 'commande')} · ${s30.cancelled} annulée(s) (${cancelRate} %)\n- Meilleure vente (30 j) : ${top[0] ? `**${top[0].name}** (${top[0].qty} vendus)` : '—'}\n\n**🧾 Commandes** : ${todo.length} à traiter${late ? `, dont **${late} en retard**` : ''}\n\n**📦 Stock** : ${act.length} produits en vente · ${out.length} en rupture · ${low.length} sous le seuil · valeur ${fcfa(stockVal)}\n\n**👥 Clients** : ${all.length} inscrits · ${buyers.length} acheteurs · ${repeat} fidèles\n${good.length ? `\n✅ **Points forts**\n${good.map((x) => '- ' + x).join('\n')}\n` : ''}${warn.length ? `\n⚠️ **Points à surveiller**\n${warn.map((x) => '- ' + x).join('\n')}\n` : ''}${todoList.length ? `\n🎯 **Plan d’action**\n${todoList.map((x, i) => `${i + 1}. ${x}`).join('\n')}` : ''}\n\nℹ️ Limites : paiements non vérifiés automatiquement, pas de prix d’achat (marge inconnue), pas de statistiques de visites.`,
     actions: [go.orders, go.stock, go.clients], chips: ['Que dois-je réapprovisionner ?', 'Vos clients', 'Prévision fin de mois'],
@@ -551,7 +551,7 @@ export function buildFacts(d: AssistantData) {
         derniers_evenements: rows.slice(0, 12).map((r) => ({ client: r.customer_name ?? 'Client', canal: RESET_CHANNEL_FR[r.channel], evenement: RESET_EVENT_FR[r.event], quand: ago(r.created_at) })),
       }
     })(),
-    codes_promo: ['KOSMOS10 : −10 % sur la commande', 'BIENVENUE : −5 000 FCFA dès 30 000 FCFA d’achat'],
+    codes_promo: 'Aucun code public. Le gérant crée, active ou désactive lui-même ses codes promo et bons de réduction dans Espace gérant › Codes promo ; ils ne sont affichés nulle part sur le site, seul le client qui reçoit le code peut l’utiliser, et le serveur vérifie toutes les conditions.',
     boutique: 'Oupoyo, axe Soubré – Méagui',
     livraison: 'Partout en Côte d’Ivoire ; frais selon la ville, non calculés sur le site : le gérant les confirme au client par appel ou WhatsApp (pas de retrait en boutique, pas de livraison offerte)',
     retours: 'Sous 2 jours après réception, quel que soit le motif ; article non porté et dans son emballage',

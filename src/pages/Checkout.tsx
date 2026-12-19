@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Img, Logo, Social } from '../components/ui'
 import { waLink } from '../lib/contact'
-import { cn, fcfa, ONLINE_PAY_NOTE, PROMOS, SHIPPING, SHIPPING_NOTE, SHIPPING_TBD, type ShippingId } from '../lib/format'
+import { cn, fcfa, ONLINE_PAY_NOTE, SHIPPING, SHIPPING_NOTE, SHIPPING_TBD, type ShippingId } from '../lib/format'
 import { COD_LABEL, NETWORKS, useActivePayments } from '../lib/payments'
 import { cartDetailed, cartSubtotal, useCart, useOrders, type Order } from '../store'
 import { useAuth } from '../store/auth'
 import { supabase } from '../lib/supabase'
 import { formatPhone } from '../lib/auth-utils'
+import { checkPromo, promoErrorMessage, type PromoCheck } from '../lib/promos'
 
 import SearchSelect from '../components/SearchSelect'
 import { ABIDJAN_COMMUNES, CITIES, POPULAR_CITIES } from '../data/cities'
@@ -24,6 +25,7 @@ function orderErrorMessage(msg: string) {
   if (code.includes('OPTION_REQUIRED')) return `Les options de « ${name} » ont changé (${left}). Retirez l’article du panier puis rajoutez-le en choisissant à nouveau.`
   if (code.includes('INVALID_QTY')) return 'Une quantité de votre panier est invalide (1 à 99 par article).'
   if (code.includes('INVALID_SHIPPING')) return 'Mode de livraison invalide. Rechargez la page puis réessayez.'
+  if (code.includes('PROMO_INVALID')) return `Code promo refusé : ${promoErrorMessage(msg)} Retirez-le ou essayez un autre code.`
   if (code.includes('PAYMENT_UNAVAILABLE')) return 'Ce moyen de paiement n’est plus disponible. Choisissez « Paiement à la livraison » ou un autre moyen.'
   // Protections anti-fraude du serveur (audit sécurité)
   if (code.includes('ACCOUNT_BLOCKED')) return 'Votre compte est suspendu. Contactez Kosmos sur WhatsApp au +225 01 40 81 04 15.'
@@ -57,6 +59,9 @@ export default function Checkout() {
   const [summaryOpen, setSummaryOpen] = useState(false)
   const [code, setCode] = useState('')
   const [codeErr, setCodeErr] = useState('')
+  // Code promo vérifié par le serveur (créé par le gérant) ; jamais de code écrit en dur dans le site
+  const [applied, setApplied] = useState<PromoCheck | null>(null)
+  const [checking, setChecking] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [f, setF] = useState({
@@ -83,7 +88,19 @@ export default function Checkout() {
   }, [profile, prefilled])
   const set = (k: keyof typeof f, v: string) => { setF((s) => ({ ...s, [k]: v })); setErrors((e) => ({ ...e, [k]: '' })) }
 
-  const discount = promo && PROMOS[promo] ? PROMOS[promo].apply(subtotal) : 0
+  // Revérifie le code enregistré dans le panier dès que le montant change (ou au retour sur la page)
+  useEffect(() => {
+    if (!promo) { setApplied(null); return }
+    if (!user) return
+    let on = true
+    void checkPromo(promo, subtotal).then((r) => {
+      if (!on) return
+      if (r.ok) setApplied(r)
+      else { setApplied(null); setPromo(null); setCodeErr(promoErrorMessage(r.error)) }
+    })
+    return () => { on = false }
+  }, [promo, subtotal, user, setPromo])
+  const discount = applied && applied.code === promo ? applied.discount : 0
   // Frais de livraison : non calculés en ligne, confirmés par le gérant (appel / WhatsApp) selon la ville
   const shippingCost = 0
   const total = Math.max(0, subtotal - discount)
@@ -134,11 +151,15 @@ export default function Checkout() {
   }
   const next = () => { if (validate(step)) { setStep(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }) } }
 
-  const applyCode = () => {
+  const applyCode = async () => {
     const c = code.trim().toUpperCase()
-    if (!PROMOS[c]) return setCodeErr('Code invalide')
-    if (PROMOS[c].apply(subtotal) === 0) return setCodeErr('Montant minimum non atteint')
-    setPromo(c); setCode(''); setCodeErr('')
+    if (!c || checking) return
+    if (!user) return setCodeErr(promoErrorMessage('NOT_AUTH'))
+    setChecking(true); setCodeErr('')
+    const r = await checkPromo(c, subtotal)
+    setChecking(false)
+    if (!r.ok) return setCodeErr(promoErrorMessage(r.error))
+    setApplied(r); setPromo(r.code); setCode('')
   }
 
   const place = async () => {
@@ -160,10 +181,11 @@ export default function Checkout() {
     // Le serveur recalcule prix, remise, livraison et total, et vérifie le stock
     const { data: saved, error } = await supabase.from('orders').insert({
       id: order.id, user_id: user.id, customer: order.customer, address: { ...order.address, ...(f.note.trim() ? { note: f.note.trim().slice(0, 200) } : {}), ...(payment.mm ? { mm_phone: f.mmPhone || f.phone } : {}) }, shipping: order.shipping, payment: order.payment,
-      lines: order.lines, subtotal, discount, shipping_cost: shippingCost, total, promo_code: promo || null,
+      lines: order.lines, subtotal, discount, shipping_cost: shippingCost, total, promo_code: discount > 0 && applied ? applied.code : null,
     }).select('lines, subtotal, discount, shipping_cost, total').single()
     if (error) {
       setProcessing(false)
+      if (error.message.includes('PROMO_INVALID')) { setApplied(null); setPromo(null) }
       setPlaceErr(orderErrorMessage(error.message))
       return
     }
@@ -215,16 +237,16 @@ export default function Checkout() {
       <div className="mt-6 border-t border-ink/10 pt-5">
         {promo ? (
           <div className="flex items-center justify-between rounded-xl bg-gold/10 px-4 py-3 text-sm">
-            <span className="flex items-center gap-2"><Tag size={15} className="text-gold-dark" /><b>{promo}</b> — {PROMOS[promo]?.label}</span>
-            <button onClick={() => setPromo(null)} aria-label="Retirer le code"><X size={15} /></button>
+            <span className="flex items-center gap-2"><Tag size={15} className="text-gold-dark" /><b>{promo}</b>{applied && applied.code === promo ? <> — {applied.label} (−{fcfa(applied.discount)})</> : <Loader2 size={13} className="animate-spin" />}</span>
+            <button onClick={() => { setPromo(null); setApplied(null) }} aria-label="Retirer le code"><X size={15} /></button>
           </div>
         ) : (
           <div>
             <div className="flex gap-2">
-              <input value={code} onChange={(e) => { setCode(e.target.value); setCodeErr('') }} onKeyDown={(e) => e.key === 'Enter' && applyCode()} placeholder="Code promo" className="input uppercase" />
-              <button onClick={applyCode} className="rounded-xl bg-ink px-5 text-xs font-semibold uppercase tracking-[0.12em] text-ivory hover:bg-gold hover:text-ink">Appliquer</button>
+              <input value={code} onChange={(e) => { setCode(e.target.value); setCodeErr('') }} onKeyDown={(e) => { if (e.key === 'Enter') void applyCode() }} placeholder="Code promo (si vous en avez un)" maxLength={20} className="input uppercase" />
+              <button onClick={() => void applyCode()} disabled={checking} className="rounded-xl bg-ink px-5 text-xs font-semibold uppercase tracking-[0.12em] text-ivory hover:bg-gold hover:text-ink">{checking ? <Loader2 size={14} className="animate-spin" /> : 'Appliquer'}</button>
             </div>
-            {codeErr ? <p className="mt-1.5 text-xs text-red-700">{codeErr}</p> : <p className="mt-1.5 text-xs text-ink-400">Essayez <b>KOSMOS10</b> ou <b>BIENVENUE</b></p>}
+            {codeErr && <p className="mt-1.5 text-xs text-red-700" data-testid="promo-err">{codeErr}</p>}
           </div>
         )}
       </div>

@@ -357,9 +357,9 @@ export default function Dashboard() {
                   {nextTier ? (
                     <>
                       <div className="mt-6 h-2 overflow-hidden rounded-full bg-ivory/10"><motion.div className="h-full rounded-full bg-gradient-to-r from-gold-dark to-gold-light" initial={{ width: 0 }} animate={{ width: `${Math.min(100, (spent / nextTier) * 100)}%` }} transition={{ duration: 1 }} /></div>
-                      <p className="mt-3 text-sm text-ivory/70">Encore <b className="text-gold-light">{fcfa(nextTier - spent)}</b> pour atteindre le niveau {nextTier === 100000 ? 'Argent (-5 % permanent)' : 'Or (-10 %)'}.</p>
+                      <p className="mt-3 text-sm text-ivory/70">Encore <b className="text-gold-light">{fcfa(nextTier - spent)}</b> pour atteindre le niveau {nextTier === 100000 ? 'Argent' : 'Or'}.</p>
                     </>
-                  ) : <p className="mt-4 text-sm text-ivory/70">Vous profitez de -10 % sur toutes vos commandes. Merci !</p>}
+                  ) : <p className="mt-4 text-sm text-ivory/70">Vous avez atteint le niveau Or, le plus élevé. Merci pour votre fidélité !</p>}
                 </div>
 
                 <div>

@@ -39,11 +39,11 @@ export function Conditions() {
         <p>Contact : WhatsApp / téléphone <b>{PHONE_DISPLAY}</b> — e-mail <b>{CONTACT_EMAIL}</b>. Les informations légales de l’entreprise sont communiquées sur simple demande.</p>
       </S>
       <S t="2. Compte client">
-        <p>Pour commander, vous créez un compte avec votre adresse e-mail ou votre numéro WhatsApp. Vous êtes responsable de la confidentialité de votre mot de passe. Vous pouvez le réinitialiser à tout moment (lien par e-mail ou code par WhatsApp).</p>
+        <p>Pour commander, vous créez un compte avec votre adresse e-mail ; votre numéro de téléphone est ajouté ensuite (Mon compte ou au moment de commander). Vous êtes responsable de la confidentialité de votre mot de passe. Vous pouvez le réinitialiser à tout moment (lien par e-mail, ou code transmis par le gérant sur WhatsApp en secours).</p>
       </S>
       <S t="3. Prix">
         <p>Les prix sont indiqués en <b>francs CFA (FCFA)</b>, toutes taxes comprises. Certains articles (par exemple les perruques) ont un prix qui dépend de l’option choisie (longueur, qualité) : le prix affiché est mis à jour selon vos choix et vérifié par notre serveur au moment de la commande.</p>
-        <p>Les frais de livraison s’ajoutent au prix des articles. Ils dépendent de votre ville et vous sont <b>confirmés par le gérant</b> (appel ou WhatsApp) avant l’expédition (voir article 6). Les codes promo s’appliquent selon leurs conditions affichées.</p>
+        <p>Les frais de livraison s’ajoutent au prix des articles. Ils dépendent de votre ville et vous sont <b>confirmés par le gérant</b> (appel ou WhatsApp) avant l’expédition (voir article 6). Les codes promo, lorsque la boutique en propose, sont créés par le gérant et s’appliquent selon leurs conditions (montant minimum, dates, une utilisation par client…), vérifiées par notre serveur.</p>
       </S>
       <S id="paiement" t="4. Commande et paiement">
         <p>La commande est enregistrée dès sa validation ; vous recevez un numéro de commande (KS-…). Le <b>paiement à la livraison</b> (espèces) est toujours accepté. Le <b>paiement en ligne n’est pas disponible pour le moment</b>. Selon les disponibilités, certains moyens Mobile Money peuvent être proposés au moment de la commande : seuls ceux affichés sont acceptés.</p>

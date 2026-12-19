@@ -32,7 +32,6 @@ function NewsForm() {
       {done ? (
         <p className="rounded-2xl border border-gold/40 bg-gold/10 p-5 text-gold-light" data-testid="news-done">
           🎉 Merci ! Vous recevrez nos nouveautés {done === 'whatsapp' ? <b>sur WhatsApp</b> : done === 'email' ? <b>par e-mail</b> : <b>par e-mail et WhatsApp</b>}.
-          {done !== 'compte' && <> Pour votre 1<sup>re</sup> commande : code <b>BIENVENUE</b> (−5 000 FCFA dès 30 000 FCFA).</>}
         </p>
       ) : (
         <>
