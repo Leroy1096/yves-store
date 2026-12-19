@@ -7,6 +7,7 @@ import { Img, Page, Stars } from '../components/ui'
 import { matches, searchText } from '../lib/search'
 import { ageGroups, categories, isFlash, products, subcategories, type AgeGroup, type CategoryId, type Gender } from '../data/products'
 import { cn, fcfa } from '../lib/format'
+import { useBackClose } from '../lib/backButton'
 
 const SORTS = {
   pertinence: 'Pertinence',
@@ -53,6 +54,8 @@ export default function Shop() {
   const [sp, setSp] = useSearchParams()
   const [drawer, setDrawer] = useState(false)
   const [sortOpen, setSortOpen] = useState(false)
+  useBackClose(drawer, () => setDrawer(false))
+  useBackClose(sortOpen, () => setSortOpen(false))
 
   const cats = list(sp.get('cat')) as CategoryId[]
   const genders = list(sp.get('genre')) as Gender[]

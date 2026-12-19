@@ -7,6 +7,7 @@ import { cn, fcfa } from '../lib/format'
 import { fetchPublicNews, markNewsSeen, newsSeenAt, type PublicNews } from '../lib/news'
 import { useAuth } from '../store/auth'
 import { Img } from './ui'
+import { useBackClose } from '../lib/backButton'
 
 const ago = (d: string) => {
   const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000))
@@ -68,6 +69,7 @@ export default function NewsBell() {
   const box = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
   useEffect(() => { setOpen(false) }, [pathname])
+  useBackClose(open, () => setOpen(false))
   useEffect(() => {
     if (!open) return
     const out = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }

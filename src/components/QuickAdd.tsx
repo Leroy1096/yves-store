@@ -8,6 +8,7 @@ import { useCart, useUI } from '../store'
 import { defaultPick, unitPrice, visibleSizes, type OptionPick } from '../lib/options'
 import OptionPicker from './OptionPicker'
 import { Img, Stars } from './ui'
+import { useBackClose } from '../lib/backButton'
 
 /** Fenêtre « Ajout rapide » : choix couleur / taille sans quitter la page (comme sur Shein) */
 export default function QuickAdd() {
@@ -37,6 +38,7 @@ export default function QuickAdd() {
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [p, setQuick])
+  useBackClose(!!p, () => setQuick(null))
 
   const sizes = p ? visibleSizes(p) : undefined
   const submit = () => {

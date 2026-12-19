@@ -7,6 +7,7 @@ import { answer, buildFacts, welcome, type Reply } from './assistant-engine'
 import { actionFacts, extractActions, localIntro, opsSummary, parseCommand, resolveActions, runOp, type ActionCtx, type AdminReviewLite, type Op, type ResetRequest } from './assistant-actions'
 import { Social } from '../../components/ui'
 import { fetchCatalog, fetchClients, fetchResetLog, fetchMovements, fetchOrders } from './shared'
+import { useBackClose } from '../../lib/backButton'
 
 type Msg = { id: number; role: 'user' | 'assistant'; text: string; actions?: Reply['actions']; chips?: string[]; ai?: boolean; ops?: Op[] }
 
@@ -79,6 +80,7 @@ export default function Assistant({ open, onClose, name, onDataChange }: { open:
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
+  useBackClose(open, onClose)
 
   /** Exécute une liste d’opérations (dans l’ordre) et met à jour le message */
   const execute = async (msgId: number, ids: string[]) => {

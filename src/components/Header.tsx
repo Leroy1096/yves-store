@@ -11,6 +11,7 @@ import { cartCount, useCart, useUI, useWishlist } from '../store'
 import { useAuth } from '../store/auth'
 import SearchBar from './SearchBar'
 import { Img, Logo } from './ui'
+import { useBackClose } from '../lib/backButton'
 
 const perks = [
   { icon: Truck, text: 'Livraison partout en Côte d’Ivoire' },
@@ -165,6 +166,7 @@ export default function Header() {
   const openCart = useUI((s) => s.openCart)
 
   useEffect(() => { setMega(null) }, [pathname, search])
+  useBackClose(mega !== null, () => setMega(null))
 
   return (
     <>

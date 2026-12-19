@@ -13,11 +13,13 @@ import { defaultPick, priceRange, unitPrice, visibleSizes, type OptionPick } fro
 import OptionPicker from '../components/OptionPicker'
 import NotFound from './NotFound'
 import { allProducts, useCatalogVersion } from '../lib/catalog'
+import { useBackClose } from '../lib/backButton'
 
 function Gallery({ p }: { p: Product }) {
   const [i, setI] = useState(0)
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null)
   const [lightbox, setLightbox] = useState(false)
+  useBackClose(lightbox, () => setLightbox(false))
   useEffect(() => setI(0), [p.id])
   return (
     <div className="lg:sticky lg:top-[136px] lg:self-start">

@@ -5,6 +5,7 @@ import { maskPhone, requestOrderWhatsapp, type GuestOrderInfo } from '../lib/wha
 import { useEffect, useState } from 'react'
 import { cn } from '../lib/format'
 import { CANCEL_REASONS, cancelState, deadlineLabel, useTimeLeft } from '../lib/orders'
+import { useBackClose } from '../lib/backButton'
 
 interface Props {
   orderId: string
@@ -51,6 +52,7 @@ export default function CancelOrder({ orderId, status, createdAt, cancelledAt, c
     window.addEventListener('keydown', k)
     return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', k) }
   }, [open, busy])
+  useBackClose(open, () => { if (!busy) setOpen(false) })
   // Le délai expire pendant que la fenêtre est ouverte
   useEffect(() => { if (open && state === 'expired') setErr('Le délai de 24 heures vient d’expirer : la commande ne peut plus être annulée.') }, [open, state])
 

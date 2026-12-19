@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
+import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import AndroidBack from './components/AndroidBack'
 import CartDrawer from './components/CartDrawer'
 import Footer from './components/Footer'
 import Header from './components/Header'
@@ -26,9 +27,38 @@ const Unsubscribe = lazy(() => import('./pages/Unsubscribe'))
 const Conditions = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Conditions })))
 const Confidentialite = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Confidentialite })))
 
+/** Positions de défilement mémorisées par page visitée (retour = on retrouve l’endroit exact) */
+const scrollPos = new Map<string, number>()
+
 function ScrollTop() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
+  const navType = useNavigationType()
+  const current = useRef(key)
+
   useEffect(() => {
+    try { window.history.scrollRestoration = 'manual' } catch { /* navigateur ancien */ }
+    const save = () => { scrollPos.set(current.current, window.scrollY) }
+    window.addEventListener('scroll', save, { passive: true })
+    return () => window.removeEventListener('scroll', save)
+  }, [])
+
+  useLayoutEffect(() => {
+    current.current = key
+    const saved = navType === 'POP' ? scrollPos.get(key) : undefined
+    if (saved !== undefined && saved > 0) {
+      // Retour arrière : la page peut se charger à la demande → on attend qu’elle soit assez haute
+      let n = 0
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+      const t = window.setInterval(() => {
+        const reachable = document.documentElement.scrollHeight - window.innerHeight >= saved - 2
+        if (reachable || ++n > 40) {
+          window.clearInterval(t)
+          window.scrollTo({ top: saved, behavior: 'instant' as ScrollBehavior })
+          scrollPos.set(key, saved)
+        }
+      }, 25)
+      return () => window.clearInterval(t)
+    }
     if (!hash) { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); return }
     // Ancre (#livraison…) : la page peut être chargée à la demande → on attend l’élément
     let n = 0
@@ -37,7 +67,7 @@ function ScrollTop() {
       if (el || ++n > 30) { window.clearInterval(t); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
     }, 50)
     return () => window.clearInterval(t)
-  }, [pathname, hash])
+  }, [key, pathname, hash, navType])
   return null
 }
 
@@ -51,8 +81,10 @@ export default function App() {
   return (
     <>
       <ScrollTop />
+      <AndroidBack />
       {!minimal && <Header />}
       <Suspense fallback={<div className="min-h-[70vh]" />}>
+        <div key={pathname.startsWith('/gerant') ? 'gerant' : pathname} className="page-enter">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/boutique" element={<Shop />} />
@@ -70,6 +102,7 @@ export default function App() {
           <Route path="/gerant/*" element={<AdminApp />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </div>
       </Suspense>
       {!minimal && pathname !== '/categories' && <Footer />}
       <CartDrawer />

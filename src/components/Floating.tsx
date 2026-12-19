@@ -8,6 +8,7 @@ import { fcfa } from '../lib/format'
 import { cn } from '../lib/format'
 import { useAuth } from '../store/auth'
 import { Social } from './ui'
+import { useBackClose } from '../lib/backButton'
 
 export const coupons: { code: string; value: string; cond: string; tag: string; auto?: boolean }[] = [
   { code: 'BIENVENUE', value: '-5 000 F', cond: 'dès 30 000 FCFA d’achat', tag: 'Nouveaux clients' },
@@ -52,6 +53,7 @@ function WhatsAppMenu() {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [open])
+  useBackClose(open, () => setOpen(false))
   const slug = pathname.match(/^\/produit\/([^/?#]+)/)?.[1]
   const prod = slug ? getProduct(decodeURIComponent(slug)) : undefined
   const ctx = {
@@ -117,6 +119,7 @@ export default function Floating({ raised = false, bottomNav = false }: { raised
   }, [])
 
   const showPrompt = ready && !user && prompt
+  useBackClose(gift, () => setGift(false))
   const closePrompt = () => { setPrompt(false); try { sessionStorage.setItem('yves-prompt-off', '1') } catch { /* stockage bloqué */ } }
   const base = raised ? 'bottom-24 lg:bottom-6' : bottomNav ? (showPrompt ? 'bottom-[124px] lg:bottom-6' : 'bottom-[74px] lg:bottom-6') : 'bottom-6'
 

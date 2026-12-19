@@ -3,6 +3,7 @@ import { Check, ChevronDown, MapPin, Plus, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { cn } from '../lib/format'
 import { normalize } from '../lib/search'
+import { useBackClose } from '../lib/backButton'
 
 interface Props {
   id: string
@@ -49,6 +50,7 @@ export default function SearchSelect({ id, value, onChange, options, popular = [
   const exact = results.some((r) => normalize(r) === normalize(query))
   const custom = allowCustom && query.length >= 2 && !exact ? query.replace(/\s+/g, ' ').replace(/^./, (c) => c.toUpperCase()) : null
   const items = custom ? [...results, custom] : results
+  useBackClose(open, () => { setOpen(false); setQ('') })
 
   useEffect(() => {
     if (!open) return

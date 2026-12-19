@@ -7,6 +7,7 @@ import { fcfa, SHIPPING_NOTE } from '../lib/format'
 import { cartDetailed, cartSubtotal, useCart, useUI } from '../store'
 import { Img } from './ui'
 import { useAuth } from '../store/auth'
+import { useBackClose } from '../lib/backButton'
 
 export default function CartDrawer() {
   const { cartOpen, closeCart } = useUI()
@@ -23,6 +24,7 @@ export default function CartDrawer() {
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [cartOpen, closeCart])
+  useBackClose(cartOpen, closeCart)
 
   return (
     <AnimatePresence>

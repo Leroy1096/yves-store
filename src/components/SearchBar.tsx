@@ -7,6 +7,7 @@ import { products, subcategories } from '../data/products'
 import { cn, fcfa } from '../lib/format'
 import { searchText, matches } from '../lib/search'
 import { Img } from './ui'
+import { useBackClose } from '../lib/backButton'
 
 const HISTORY_KEY = 'yves-search-history'
 const readHistory = (): string[] => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') } catch { return [] } }
@@ -22,6 +23,7 @@ export default function SearchBar({ compact = false }: { compact?: boolean }) {
   const input = useRef<HTMLInputElement>(null)
   const nav = useNavigate()
   const { pathname, search } = useLocation()
+  useBackClose(open, () => { setOpen(false); input.current?.blur() })
 
   useEffect(() => { const t = setInterval(() => setPh((p) => (p + 1) % trendingSearches.length), 3200); return () => clearInterval(t) }, [])
   useEffect(() => { setOpen(false); input.current?.blur() }, [pathname, search])
